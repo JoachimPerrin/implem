@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<robot name="maquette" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="geom.xacro"/>
+    <xacro:include filename="../ros2_control/maquette.ros2_control.xacro"/>
+
+</robot>
