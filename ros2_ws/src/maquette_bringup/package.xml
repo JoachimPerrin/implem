@@ -3,7 +3,7 @@
 <package format="3">
   <name>maquette_bringup</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Define two entrypoints for this project. The first is for launching in simulation: `ros2 launch maquette_bringup gz_sim.launch.py`. The second is a two part launcher on real hardware. On chip:`ros2 launch maquette_bringup hardware_embedded.launch.py`; On separate computer: `ros2 launch maquette_bringup distant_computer.launch.py` </description>
   <maintainer email="joachimperrin1@gmail.com">joachimperrin</maintainer>
   <license>TODO: License declaration</license>
 

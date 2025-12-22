@@ -4,16 +4,23 @@
 
 This project is an advanced coursework aiming to control a 1DoF robot with IMU sensor.
 
-### TODO:
-- test demos and understand LLM code.
-- try to implement it in ros2 ecosystem.
+### Summary
+
+- [project overview](#project-overview)
+
+### Project Overview
 
 ### Hardware
 
-Documentation:
-- [Grove base][1]
-- [I2C driver][2]
-- [IMU][3]
+The platform I am working on is a simple 1Dof robotic system, relying on a [raspberry pi 3b+][1] microcontroller, [Grove base][2], [I2C motor driver][3],  [IMU][4] and a [Camera][5].
+
+#### Scope
+
+In this project, I aim to implement two mutually exclusive modes:
+- Compass mode (imu driven): velocity control to steadily point the north.
+- Guide mode (camera driven): force control to follow a visible line on the ground
+
+These should be working both in simulation and on hardware.
 
 ### Using I2C/GPIO through cli
 
@@ -69,7 +76,7 @@ echo "alias connect_pi="ssh jopi@$PI_ADRR" >> ~/.bashrc"
 
 Then all you need is to `export PI_ADRR=172.20.10.2` for example and its all set !
 
-### Accelerated build with docker 
+### Crosscompilation through docker 
 
 ```bash
 docker build -t ros2pi-dev --target base .
@@ -84,6 +91,28 @@ docker run -it --rm -v ~/implem/ros2_ws:/home/ros2_ws ros2pi-dev
 . build_and_forward.sh
 ```
 
-[1]: https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/
-[2]: https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/
-[3]: https://wiki.seeedstudio.com/Grove-IMU_9DOF-lcm20600+AK09918/
+[1]: https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf
+[2]: https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/
+[3]: https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/
+[4]: https://wiki.seeedstudio.com/Grove-IMU_9DOF-lcm20600+AK09918/
+[5]: TODO: add camera documentation link
+
+
+# TODO
+
+Pour l'imu et la camera, les nodes devraient probablement être composable pour pouvoir les géchan dynamically + accel le transfert de donné via mutlithreaded choses?
+
+Pareil pour l'encoder? 
+
+---
+![plan](/ros2_ws/doc/img/implem_plan.drawio.png "diagram")
+
+---
+
+
+---
+on simulation, gazebo provides sensor plugins.
+
+- [ ] read ros2 plugin doc
+- [ ] find doc libgpiod
+- [ ] parse ros2 control to select controllers

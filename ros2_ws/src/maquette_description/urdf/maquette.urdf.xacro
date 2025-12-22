@@ -1,7 +1,33 @@
 <?xml version="1.0"?>
 <robot name="maquette" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="geom.xacro"/>
-    <xacro:include filename="../ros2_control/maquette.ros2_control.xacro"/>
+    <xacro:arg name="simulated" default="true"/>
+
+    <xacro:include filename="materials.xacro"/>
+    <xacro:include filename="geometry.xacro"/>
+
+    <link name="world"/>
+    
+    <xacro:maquette_geometry/>
+
+    <joint name="world_to_base" type="fixed">
+        <parent link="world"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <xacro:if value="$(arg simulated)">
+        <xacro:include filename="../ros2_control/gazebo.ros2_control.xacro"/>
+        <xacro:include filename="gazebo.sensors.xacro"/>
+
+        <xacro:imu_sensor
+            link_name="imu_link"
+            topic_name="/imu"
+            update_rate="200"/>
+    </xacro:if>
+    <xacro:unless value="$(arg simulated)">
+        <xacro:include filename="../ros2_control/hardware.ros2_control.xacro"/>
+    </xacro:unless>
+
 
 </robot>

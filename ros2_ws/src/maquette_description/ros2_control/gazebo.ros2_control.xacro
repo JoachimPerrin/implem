@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    
+    <joint name="needle_joint">
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+
+      <state_interface name="position"/>
+      <state_interface name="velocity"/> 
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+      <plugin 
+          filename="/opt/ros/jazzy/lib/libgz_ros2_control-system.so"
+          name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <parameters>$(find maquette_bringup)/config/maquette_controllers.yaml</parameters>
+      </plugin>
+  </gazebo>
+
+
+</robot>

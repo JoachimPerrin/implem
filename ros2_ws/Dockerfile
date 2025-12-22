@@ -4,7 +4,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ros-jazzy-ros2-control \
     ros-jazzy-ros2-controllers \
-    i2c-tools && \
+    i2c-tools libgpiod-dev && \
     apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 
@@ -17,15 +17,15 @@ RUN mkdir src
 
 CMD [ "bash" ]
 
-FROM base AS builder
+# FROM base AS builder
 
-WORKDIR /ros2_ws
-COPY ./src ./src
+# WORKDIR /ros2_ws
+# COPY ./src ./src
 
-RUN rosdep install --from-paths src --ignore-src -r -y
+# RUN rosdep install --from-paths src --ignore-src -r -y
 
-SHELL ["/bin/bash","-c"]
-RUN source /opt/ros/jazzy/setup.sh && \
-    colcon build 
+# SHELL ["/bin/bash","-c"]
+# RUN source /opt/ros/jazzy/setup.sh && \
+#     colcon build 
 
 # Pour accelerer le build, tester les options: --merge-install --cmake-args -DCMAKE_BUILD_TYPE=Release

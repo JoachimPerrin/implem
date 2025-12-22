@@ -1,0 +1,47 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    js_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    vel_ctrl:
+      type: pid_controller/PidController
+
+    effort_ctrl:
+      type: pid_controller/PidController
+
+js_broadcaster:
+  ros__parameters:
+    use_urdf_to_filter: true
+
+vel_ctrl:
+  ros__parameters:
+    dof_names:
+      - needle_joint
+    
+    command_interface: velocity
+    reference_and_state_interfaces: ["position"]
+    
+    gains:
+      needle_joint: 
+        p: 5.0
+        i: 0.0
+        d: 0.1
+        # feedforward_gain: 0.0
+
+effort_ctrl:
+  ros__parameters:
+    dof_names:
+      - needle_joint
+
+    command_interface: effort
+    reference_and_state_interfaces: ["position"]
+    
+    gains:
+      needle_joint:
+        p: 5.0
+        i: 0.0
+        d: 0.5
+
+# TODO: gain tuning

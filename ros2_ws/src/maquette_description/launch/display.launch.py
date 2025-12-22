@@ -43,9 +43,9 @@ def generate_launch_description():
     standalone = LaunchConfiguration('standalone')
     
     xacro_args = [
-        ' is_mock:=', standalone,
-        ' is_simulation:=', 'false',
-        ' is_hardware:=', 'false', # TODO: implement these two with additionnal args
+        # ' is_mock:=', standalone,
+        ' simulated:=', 'true',
+        # ' is_hardware:=', 'false', # TODO: implement these two with additionnal args
     ]
     maquette_description = Command(['xacro ', xacro_file] + xacro_args)
 
