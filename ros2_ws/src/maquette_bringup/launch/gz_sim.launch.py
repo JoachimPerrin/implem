@@ -54,15 +54,21 @@ def generate_launch_description():
     )
 
     # Sensor plugin Bridges
+    # Sensor plugin Bridges
     imu_bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         arguments=[
-            '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU',
-            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'
+            '/imu@sensor_msgs/msg/Imu@gz.msgs.IMU',
+            '/world/empty/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock'
+        ],
+        remappings=[
+            ('/imu', '/imu'),
+            ('/world/empty/clock', '/clock')
         ],
         output='screen'
     )
+
 
     # Spawn Controllers (only after the controller manager is available)
     js_broadcaster_spawner = Node(
@@ -70,6 +76,7 @@ def generate_launch_description():
         executable="spawner",
         arguments=["js_broadcaster"],
         output="screen",
+        parameters=[{"use_sim_time": True}]
     )
 
     vel_ctrl_spawner = Node(
@@ -77,6 +84,7 @@ def generate_launch_description():
         executable="spawner",
         arguments=["vel_ctrl"],
         output="screen",
+        parameters=[{"use_sim_time": True}]
     )
 
     effort_ctrl_spawner = Node(
@@ -84,6 +92,7 @@ def generate_launch_description():
         executable="spawner",
         arguments=["effort_ctrl", "--inactive"],
         output="screen",
+        parameters=[{"use_sim_time": True}]
     )
 
     delay_controllers_after_spawn = RegisterEventHandler(
@@ -93,12 +102,18 @@ def generate_launch_description():
         )
     )
 
+    orchestrator_node = Node(
+        package="maquette_control",
+        executable="orchestrator_node"
+    )
+
     return LaunchDescription(
         declared_arguments + [
             gz_sim,
             display_launch,
             spawn_robot,
             imu_bridge,
-            delay_controllers_after_spawn
+            delay_controllers_after_spawn,
+            # orchestrator_node
         ]
     )

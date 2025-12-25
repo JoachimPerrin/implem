@@ -35,7 +35,7 @@ def generate_launch_description():
     )
     use_sim_time_arg = DeclareLaunchArgument(
         name='use_sim_time',
-        default_value='false',
+        default_value='true',
         description='Use simulation (Gazebo) clock if true')
     
     use_sim_time = LaunchConfiguration('use_sim_time')
@@ -45,7 +45,7 @@ def generate_launch_description():
     xacro_args = [
         # ' is_mock:=', standalone,
         ' simulated:=', 'true',
-        # ' is_hardware:=', 'false', # TODO: implement these two with additionnal args
+        # ' is_hardware:=', 'false',
     ]
     maquette_description = Command(['xacro ', xacro_file] + xacro_args)
 

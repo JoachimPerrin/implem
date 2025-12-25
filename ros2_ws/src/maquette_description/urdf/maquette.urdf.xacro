@@ -19,15 +19,19 @@
     <xacro:if value="$(arg simulated)">
         <xacro:include filename="../ros2_control/gazebo.ros2_control.xacro"/>
         <xacro:include filename="gazebo.sensors.xacro"/>
+        <gazebo>
+            <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu">
+            </plugin>
+        </gazebo>
 
-        <xacro:imu_sensor
-            link_name="imu_link"
-            topic_name="/imu"
-            update_rate="200"/>
+        <xacro:imu_sensor/>
+
+        <gazebo reference="imu_joint">
+            <preserveFixedJoint>true</preserveFixedJoint>
+        </gazebo>
+
     </xacro:if>
     <xacro:unless value="$(arg simulated)">
         <xacro:include filename="../ros2_control/hardware.ros2_control.xacro"/>
     </xacro:unless>
-
-
 </robot>

@@ -109,6 +109,8 @@ Pareil pour l'encoder?
 
 ---
 
+ros2 topic pub /vel_ctrl/reference control_msgs/msg/MultiDOFCommand "{dof_names: ['needle_joint'], values: [-2.0]}" --once
+ros2 topic echo /imu
 
 ---
 on simulation, gazebo provides sensor plugins.

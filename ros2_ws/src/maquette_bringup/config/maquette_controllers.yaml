@@ -29,6 +29,7 @@ vel_ctrl:
         i: 0.0
         d: 0.1
         # feedforward_gain: 0.0
+        antiwindup_strategy: "conditional_integration"
 
 effort_ctrl:
   ros__parameters:
@@ -43,5 +44,6 @@ effort_ctrl:
         p: 5.0
         i: 0.0
         d: 0.5
+        antiwindup_strategy: "conditional_integration"
 
 # TODO: gain tuning
