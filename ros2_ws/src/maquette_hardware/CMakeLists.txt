@@ -11,15 +11,15 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 
-add_executable(imu_node src/imu_node.cpp)
-target_include_directories(imu_node PRIVATE
+add_executable(sensor_node src/sensor_node.cpp)
+target_include_directories(sensor_node PRIVATE
 $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 $<INSTALL_INTERFACE:include>)
 
 ament_target_dependencies(imu_node "rclcpp" "std_msgs" "rclcpp_lifecycle")
 
 install(TARGETS
-  imu_node
+  sensor_node
   DESTINATION lib/${PROJECT_NAME})
 
 ament_package()

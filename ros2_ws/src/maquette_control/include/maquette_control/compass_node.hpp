@@ -1,0 +1,28 @@
+#ifndef MAQUETTE_CONTROL__COMPASS_NODE_HPP
+#define MAQUETTE_CONTROL__COMPASS_NODE_HPP
+
+#include "rclcpp/rclcpp.hpp"
+#include "rclcpp_lifecycle/lifecycle_node.hpp"
+#include "control_msgs/msg/multi_dof_command.hpp"
+#include "sensor_msgs/msg/imu.hpp"
+
+using namespace sensor_msgs::msg;
+using namespace control_msgs::msg;
+
+class CompassNode : public rclcpp_lifecycle::LifecycleNode
+{
+public:
+  CompassNode();
+
+  CallbackReturn on_configure(...) override;
+  CallbackReturn on_activate(...) override;
+
+private:
+  Imu imu_msg_;
+  MultiDOFCommand cmd_msg_;
+
+  rclcpp::Subscription<Imu>::SharedPtr imu_sub_;
+  rclcpp::Publisher<MultiDOFCommand>::SharedPtr cmd_pose_pub_;
+};
+
+#endif  // MAQUETTE_CONTROL__COMPASS_NODE_HPP

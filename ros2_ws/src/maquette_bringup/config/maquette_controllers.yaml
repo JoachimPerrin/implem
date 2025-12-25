@@ -19,10 +19,10 @@ vel_ctrl:
   ros__parameters:
     dof_names:
       - needle_joint
-    
+
     command_interface: velocity
     reference_and_state_interfaces: ["position"]
-    
+
     gains:
       needle_joint: 
         p: 5.0
@@ -38,7 +38,7 @@ effort_ctrl:
 
     command_interface: effort
     reference_and_state_interfaces: ["position"]
-    
+
     gains:
       needle_joint:
         p: 5.0

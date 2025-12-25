@@ -54,5 +54,6 @@
         </imu>
       </sensor>
     </gazebo>
+
   </xacro:macro>
 </robot>

@@ -110,7 +110,8 @@ Pareil pour l'encoder?
 ---
 
 ros2 topic pub /vel_ctrl/reference control_msgs/msg/MultiDOFCommand "{dof_names: ['needle_joint'], values: [-2.0]}" --once
-ros2 topic echo /imu
+ros2 topic echo /imu --field orientation
+gz topic -t "/model/maquette/cmd_vel_base" -m gz.msgs.Double -p "data: 2.0"
 
 ---
 on simulation, gazebo provides sensor plugins.

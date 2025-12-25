@@ -26,6 +26,6 @@ CMD [ "bash" ]
 
 # SHELL ["/bin/bash","-c"]
 # RUN source /opt/ros/jazzy/setup.sh && \
-#     colcon build 
+#     colcon build --packages-select maquette_hardware maquette_bringup
 
 # Pour accelerer le build, tester les options: --merge-install --cmake-args -DCMAKE_BUILD_TYPE=Release
