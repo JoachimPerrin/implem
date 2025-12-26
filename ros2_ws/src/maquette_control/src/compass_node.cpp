@@ -1,30 +1,76 @@
 #include "maquette_control/compass_node.hpp"
 
-CompassNode::CompassNode() : Node("imu_node")
+static constexpr std::chrono::milliseconds COMPASS_PERIOD_MS = 50ms;
+
+CallbackReturn CompassNode::on_configure(const rclcpp_lifecycle::State & state)
 {
-  cmd_msg_.dof_names = ["needle_joint"];
+  RCLCPP_INFO(this->get_logger(), "Configuring compass node");
 
-  auto imu_cb = 
-    [this](Imu::UniquePtr msg) -> void 
-    {
-      imu_msg_ = *msg;
-    };
-  imu_sub_ = this->create_subscription<Imu>("/imu", 10, imu_cb);
+  cmd_msg_.dof_names = {"needle_joint"};
+  cmd_msg_.values = {0.0};
 
-  cmd_pose_pub_ = this->create_publisher<MultiDOFCommand>("/vel_ctrl/reference", 10); // FIXME: change for a bridge /cmd_vel -> /vel_ctrl/reference
-  auto imu_cb = 
-    [this](/*TODO: what I need from the Imu*/) -> void 
-    {
-      cmd_msg_.values = [0];  // TODO: find pose from imu data
+  cmd_pose_pub_ = this->create_publisher<control_msgs::msg::MultiDOFCommand>("/vel_ctrl/reference", 10);
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::State & state)
+{
+  RCLCPP_INFO(this->get_logger(), "Activating compass node");
+
+  cmd_pose_pub_->on_activate();
+
+  auto cmd_cb = [this]() -> void {
+      // TODO: Calcul du goal ici
+      cmd_msg_.values = {0.0};
       this->cmd_pose_pub_->publish(cmd_msg_);
     };
-  // FIXME: might be better on a timer ?
+
+  cmd_timer_ = this->create_wall_timer(COMPASS_PERIOD_MS, cmd_cb);
+
+  auto imu_cb = [this](sensor_msgs::msg::Imu::UniquePtr msg) -> void {
+      imu_msg_ = *msg;
+    };
+  imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
+    "/imu",
+    rclcpp::SensorDataQoS(),
+    imu_cb);
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn CompassNode::on_deactivate(const rclcpp_lifecycle::State & state)
+{
+  RCLCPP_INFO(this->get_logger(), "Deactivating compass node");
+  
+  imu_sub_.reset();
+  cmd_timer_.reset();
+  cmd_pose_pub_->on_deactivate();
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn CompassNode::on_cleanup(const rclcpp_lifecycle::State & state)
+{
+  RCLCPP_INFO(this->get_logger(), "Cleaning up compass node");
+  cmd_pose_pub_.reset();
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn CompassNode::on_shutdown(const rclcpp_lifecycle::State & state)
+{
+  RCLCPP_INFO(this->get_logger(), "Shutting down compass node");
+  cmd_timer_.reset();
+  cmd_pose_pub_.reset();
+  imu_sub_.reset();
+  return CallbackReturn::SUCCESS;
 }
 
 int main(int argc, char* argv[])
 {
   rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<CompassNode>());
+  auto node = std::make_shared<CompassNode>("compass_node");
+  rclcpp::spin(node->get_node_base_interface());
   rclcpp::shutdown();
   return 0;
 }

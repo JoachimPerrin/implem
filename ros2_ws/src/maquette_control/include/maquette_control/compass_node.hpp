@@ -1,28 +1,44 @@
 #ifndef MAQUETTE_CONTROL__COMPASS_NODE_HPP
 #define MAQUETTE_CONTROL__COMPASS_NODE_HPP
 
+#include <memory>
+#include <string>
+#include <vector>
+
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
+#include "rclcpp_lifecycle/lifecycle_publisher.hpp"
+
 #include "control_msgs/msg/multi_dof_command.hpp"
 #include "sensor_msgs/msg/imu.hpp"
 
 using namespace sensor_msgs::msg;
 using namespace control_msgs::msg;
+using namespace std::chrono_literals; 
+using namespace rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
 class CompassNode : public rclcpp_lifecycle::LifecycleNode
 {
 public:
-  CompassNode();
+  explicit CompassNode(const std::string & node_name, bool intra_process_comms = false)
+  : rclcpp_lifecycle::LifecycleNode(node_name,
+      rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms))
+  {}
 
-  CallbackReturn on_configure(...) override;
-  CallbackReturn on_activate(...) override;
+  CallbackReturn on_configure(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_activate(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_deactivate(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_cleanup(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_shutdown(const rclcpp_lifecycle::State & state) override;
 
 private:
   Imu imu_msg_;
   MultiDOFCommand cmd_msg_;
 
+  rclcpp::TimerBase::SharedPtr cmd_timer_;
   rclcpp::Subscription<Imu>::SharedPtr imu_sub_;
-  rclcpp::Publisher<MultiDOFCommand>::SharedPtr cmd_pose_pub_;
+
+  rclcpp_lifecycle::LifecyclePublisher<MultiDOFCommand>::SharedPtr cmd_pose_pub_;
 };
 
 #endif  // MAQUETTE_CONTROL__COMPASS_NODE_HPP
