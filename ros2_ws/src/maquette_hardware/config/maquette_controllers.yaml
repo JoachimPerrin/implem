@@ -5,6 +5,9 @@ controller_manager:
     js_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
+    imu_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
     vel_ctrl:
       type: pid_controller/PidController
 
@@ -14,6 +17,11 @@ controller_manager:
 js_broadcaster:
   ros__parameters:
     use_urdf_to_filter: true
+
+imu_broadcaster:
+  ros__parameters:
+    sensor_name: "imu_sensor"
+    frame_id: "imu_link"
 
 vel_ctrl:
   ros__parameters:
@@ -27,8 +35,7 @@ vel_ctrl:
       needle_joint: 
         p: 5.0
         i: 0.0
-        d: 0.1
-        # feedforward_gain: 0.0
+        d: 0.0
         antiwindup_strategy: "conditional_integration"
 
 effort_ctrl:
@@ -43,7 +50,5 @@ effort_ctrl:
       needle_joint:
         p: 5.0
         i: 0.0
-        d: 0.5
+        d: 0.0
         antiwindup_strategy: "conditional_integration"
-
-# TODO: gain tuning

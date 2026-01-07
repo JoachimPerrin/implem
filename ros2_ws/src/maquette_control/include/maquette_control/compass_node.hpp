@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <chrono>
 
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
@@ -15,7 +16,7 @@
 using namespace sensor_msgs::msg;
 using namespace control_msgs::msg;
 using namespace std::chrono_literals; 
-using namespace rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
+using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 class CompassNode : public rclcpp_lifecycle::LifecycleNode
 {
@@ -32,6 +33,7 @@ public:
   CallbackReturn on_shutdown(const rclcpp_lifecycle::State & state) override;
 
 private:
+  bool imu_data_received_ = false;
   Imu imu_msg_;
   MultiDOFCommand cmd_msg_;
 

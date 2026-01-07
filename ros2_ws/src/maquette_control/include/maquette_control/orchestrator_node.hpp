@@ -8,12 +8,29 @@
 #include "lifecycle_msgs/srv/change_state.hpp"
 #include "lifecycle_msgs/srv/get_state.hpp"
 
+#include "std_msgs/msg/int8.hpp"
+
+using namespace std_msgs::msg;
+
+enum SystemState {
+  IDLE,
+  COMPASS,
+  ARIANE,
+};
+
 class OrchestratorNode : public rclcpp::Node
 {
 public:
   OrchestratorNode();
 
-private:
+private:State
+  void init();
+  void change_state(SysState next_state);
+
+  SystemState system_state_ = IDLE;
+
+  rclcpp::Subscription<Int8>::SharedPtr switch_sub_;
+
   std::shared_ptr<rclcpp::Client<lifecycle_msgs::srv::GetState>> compass_get_state_;
   std::shared_ptr<rclcpp::Client<lifecycle_msgs::srv::ChangeState>> compass_change_state_;
 

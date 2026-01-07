@@ -6,10 +6,12 @@ CallbackReturn CompassNode::on_configure(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Configuring compass node");
 
+  // Initialize message
   cmd_msg_.dof_names = {"needle_joint"};
   cmd_msg_.values = {0.0};
 
-  cmd_pose_pub_ = this->create_publisher<control_msgs::msg::MultiDOFCommand>("/vel_ctrl/reference", 10);
+  // Initialize publisher (inactive by default until on_activate() called)
+  cmd_pose_pub_ = this->create_publisher<MultiDOFCommand>("/vel_ctrl/reference", 10);
 
   return CallbackReturn::SUCCESS;
 }
@@ -18,9 +20,17 @@ CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Activating compass node");
 
+  imu_data_received_ = false;
+
   cmd_pose_pub_->on_activate();
 
+  // cmd_vel Publisher
   auto cmd_cb = [this]() -> void {
+    if (!imu_data_received_)
+      {
+          RCLCPP_WARN(this->get_logger(), "En attente des données IMU...");
+          return;
+      }
       // TODO: Calcul du goal ici
       cmd_msg_.values = {0.0};
       this->cmd_pose_pub_->publish(cmd_msg_);
@@ -28,10 +38,12 @@ CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::State & state)
 
   cmd_timer_ = this->create_wall_timer(COMPASS_PERIOD_MS, cmd_cb);
 
-  auto imu_cb = [this](sensor_msgs::msg::Imu::UniquePtr msg) -> void {
+  // IMU Subscription
+  auto imu_cb = [this](Imu::UniquePtr msg) -> void {
       imu_msg_ = *msg;
+      imu_data_received_ = true;
     };
-  imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
+  imu_sub_ = this->create_subscription<Imu>(
     "/imu",
     rclcpp::SensorDataQoS(),
     imu_cb);
@@ -43,6 +55,7 @@ CallbackReturn CompassNode::on_deactivate(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Deactivating compass node");
   
+  // Disable subscription and publish timer
   imu_sub_.reset();
   cmd_timer_.reset();
   cmd_pose_pub_->on_deactivate();

@@ -9,7 +9,7 @@ CallbackReturn ArianeNode::on_configure(const rclcpp_lifecycle::State & state)
   cmd_msg_.dof_names = {"needle_joint"};
   cmd_msg_.values = {0.0};
 
-  cmd_pose_pub_ = this->create_publisher<control_msgs::msg::MultiDOFCommand>("/effort_ctrl/reference", 10);
+  cmd_pose_pub_ = this->create_publisher<MultiDOFCommand>("/effort_ctrl/reference", 10);
 
   return CallbackReturn::SUCCESS;
 }
@@ -28,10 +28,10 @@ CallbackReturn ArianeNode::on_activate(const rclcpp_lifecycle::State & state)
 
   cmd_timer_ = this->create_wall_timer(ARIANE_PERIOD_MS, cmd_cb);
 
-  auto compressed_image_cb = [this](sensor_msgs::msg::CompressedImage::UniquePtr msg) -> void {
+  auto compressed_image_cb = [this](CompressedImage::UniquePtr msg) -> void {
       compressed_image_msg_ = *msg;
     };
-  compressed_image_sub_ = this->create_subscription<sensor_msgs::msg::CompressedImage>(
+  compressed_image_sub_ = this->create_subscription<CompressedImage>(
     "/image_raw/compressed", 
     rclcpp::SensorDataQoS(), 
     compressed_image_cb);

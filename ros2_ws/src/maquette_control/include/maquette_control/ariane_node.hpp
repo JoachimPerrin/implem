@@ -15,7 +15,7 @@
 using namespace sensor_msgs::msg;
 using namespace control_msgs::msg;
 using namespace std::chrono_literals; 
-using namespace rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
+using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 class ArianeNode : public rclcpp_lifecycle::LifecycleNode
 {

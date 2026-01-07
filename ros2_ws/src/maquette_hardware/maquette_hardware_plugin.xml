@@ -1,0 +1,9 @@
+<library path="maquette_hardware">
+  <class name="maquette_hardware/MaquetteSystem" 
+         type="maquette_hardware::MaquetteSystem" 
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Custom hardware interface
+    </description>
+  </class>
+</library>

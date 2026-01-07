@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <ros2_control name="MaquetteHardware" type="system">
+    <hardware>
+      <plugin>maquette_hardware/MaquetteSystem</plugin>
+  
+      <param name="gpio_bus_name">gpiochip0</param>
+      <param name="i2c_bus">1</param>
+      <param name="motor_i2c_addr">20</param>
+      <param name="motor_address">0x14</param>
+      <param name="encoder_line_a">5</param>
+      <param name="encoder_line_b">6</param>
+    </hardware>
+
+    <joint name="needle_joint">
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <sensor name="imu_sensor">
+      <state_interface name="orientation.x"/>
+      <state_interface name="orientation.y"/>
+      <state_interface name="orientation.z"/>
+      <state_interface name="orientation.w"/>
+      <param name="frame_id">imu_link</param>
+    </sensor>
+
+  </ros2_control>
+
+</robot>

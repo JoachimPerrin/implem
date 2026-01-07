@@ -54,7 +54,6 @@ def generate_launch_description():
     )
 
     # Sensor plugin Bridges
-    # Sensor plugin Bridges
     imu_bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
