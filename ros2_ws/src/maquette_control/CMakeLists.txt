@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(control_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 
 # Add executables and link include files foreach node below
 set(PKG_EXEC
@@ -32,6 +33,7 @@ endforeach()
 ament_target_dependencies(orchestrator_node 
   "rclcpp" 
   "rclcpp_lifecycle"
+  "std_msgs"
 )
 ament_target_dependencies(ariane_node 
   "rclcpp" 
@@ -46,10 +48,14 @@ ament_target_dependencies(compass_node
   "sensor_msgs"
 )
 
-# Install
 foreach(exec_node ${PKG_EXEC})
   install(TARGETS ${exec_node}
           DESTINATION lib/${PROJECT_NAME})
 endforeach()
+
+install(
+  DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
+)
 
 ament_package()

@@ -9,13 +9,13 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(maquette_description REQUIRED)
 
-install(DIRECTORY
-  launch
+install(
+  DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}
 )
 
 install(
-  DIRECTORY config/
+  DIRECTORY config
   DESTINATION share/${PROJECT_NAME}/config
 )
 

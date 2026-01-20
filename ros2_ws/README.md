@@ -27,6 +27,7 @@ These should be working both in simulation and on hardware.
 ```bash
 i2cset -y 1 0x14 0x02 0x00 0x55 i
 ```
+
 <details>
   <summary>command details</summary>
 
@@ -59,12 +60,13 @@ watch -n 0.1 gpioget 0 5 6
 | `5 6` | the two port to monitor, each corresponding to one of the encoder's increments (depend on the wiring) |
 
 </details>
+
 ### Accessing rasberry through ssh
 
 First, you need both your rasberry and host machine connected to the same network. Then, you can use `hostname -I` in the rasberry to get its ip adress so that you can access it remotely.
 
 ```bash
-ssh jopi@<pi_address>
+ssh jopi@<pi_address=172.20.10.3>
 ```
 And enter your password
 

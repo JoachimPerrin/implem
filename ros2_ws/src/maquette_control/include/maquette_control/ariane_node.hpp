@@ -12,14 +12,15 @@
 #include "control_msgs/msg/multi_dof_command.hpp"
 #include "sensor_msgs/msg/compressed_image.hpp"
 
-using namespace sensor_msgs::msg;
-using namespace control_msgs::msg;
-using namespace std::chrono_literals; 
-using namespace rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
+using namespace std::chrono_literals;
 
 class ArianeNode : public rclcpp_lifecycle::LifecycleNode
 {
 public:
+  using CompressedImage = sensor_msgs::msg::CompressedImage;
+  using MultiDOFCommand = control_msgs::msg::MultiDOFCommand;  
+  using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+  
   explicit ArianeNode(const std::string & node_name, bool intra_process_comms = false)
   : rclcpp_lifecycle::LifecycleNode(node_name,
       rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms))
