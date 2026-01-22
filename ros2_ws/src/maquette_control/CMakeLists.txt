@@ -48,10 +48,14 @@ ament_target_dependencies(compass_node
   "sensor_msgs"
 )
 
-# Install
 foreach(exec_node ${PKG_EXEC})
   install(TARGETS ${exec_node}
           DESTINATION lib/${PROJECT_NAME})
 endforeach()
+
+install(
+  DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
+)
 
 ament_package()

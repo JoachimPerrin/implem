@@ -13,14 +13,15 @@
 #include "control_msgs/msg/multi_dof_command.hpp"
 #include "sensor_msgs/msg/imu.hpp"
 
-using namespace sensor_msgs::msg;
-using namespace control_msgs::msg;
 using namespace std::chrono_literals; 
-using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 class CompassNode : public rclcpp_lifecycle::LifecycleNode
 {
 public:
+  using Imu = sensor_msgs::msg::Imu;
+  using MultiDOFCommand = control_msgs::msg::MultiDOFCommand;
+  using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+
   explicit CompassNode(const std::string & node_name, bool intra_process_comms = false)
   : rclcpp_lifecycle::LifecycleNode(node_name,
       rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms))

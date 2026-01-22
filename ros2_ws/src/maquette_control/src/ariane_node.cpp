@@ -2,7 +2,7 @@
 
 static constexpr std::chrono::milliseconds ARIANE_PERIOD_MS = 50ms;
 
-CallbackReturn ArianeNode::on_configure(const rclcpp_lifecycle::State & state)
+ArianeNode::CallbackReturn ArianeNode::on_configure(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Configuring ariane node");
 
@@ -14,7 +14,7 @@ CallbackReturn ArianeNode::on_configure(const rclcpp_lifecycle::State & state)
   return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn ArianeNode::on_activate(const rclcpp_lifecycle::State & state)
+ArianeNode::CallbackReturn ArianeNode::on_activate(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Activating ariane node");
 
@@ -39,7 +39,7 @@ CallbackReturn ArianeNode::on_activate(const rclcpp_lifecycle::State & state)
   return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn ArianeNode::on_deactivate(const rclcpp_lifecycle::State & state)
+ArianeNode::CallbackReturn ArianeNode::on_deactivate(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Deactivating ariane node");
 
@@ -50,7 +50,7 @@ CallbackReturn ArianeNode::on_deactivate(const rclcpp_lifecycle::State & state)
   return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn ArianeNode::on_cleanup(const rclcpp_lifecycle::State & state)
+ArianeNode::CallbackReturn ArianeNode::on_cleanup(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Cleaning up ariane node");
 
@@ -59,7 +59,7 @@ CallbackReturn ArianeNode::on_cleanup(const rclcpp_lifecycle::State & state)
   return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn ArianeNode::on_shutdown(const rclcpp_lifecycle::State & state)
+ArianeNode::CallbackReturn ArianeNode::on_shutdown(const rclcpp_lifecycle::State & state)
 {
   RCLCPP_INFO(this->get_logger(), "Shutting down ariane node");
 
