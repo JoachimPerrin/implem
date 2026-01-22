@@ -97,22 +97,6 @@
             <child link="camera_link"/>
             <origin xyz="0 0 0" rpy="0 0 0"/> 
         </joint>
-
-        <gazebo reference="base_link">
-            <material>
-                <ambient>0.5 0.5 0.5 1</ambient>
-                <diffuse>0.5 0.5 0.5 1</diffuse>
-                <specular>0.5 0.5 0.5 1</specular>
-            </material>
-        </gazebo>
-
-        <gazebo reference="needle">
-            <material>
-                <ambient>0.0 0.0 1.0 1</ambient>
-                <diffuse>0.0 0.0 1.0 1</diffuse>
-                <specular>0.5 0.5 0.5 1</specular> 
-            </material>
-        </gazebo>
         
     </xacro:macro>   
 </robot>

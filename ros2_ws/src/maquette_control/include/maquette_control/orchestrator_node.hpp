@@ -7,7 +7,7 @@
 #include "lifecycle_msgs/msg/transition.hpp"
 #include "lifecycle_msgs/srv/change_state.hpp"
 #include "lifecycle_msgs/srv/get_state.hpp"
-
+#include "controller_manager_msgs/srv/switch_controller.hpp"
 #include "std_msgs/msg/int8.hpp"
 
 
@@ -28,6 +28,11 @@ private:
   void trigger_transition(
     rclcpp::Client<lifecycle_msgs::srv::ChangeState>::SharedPtr client, 
     uint8_t transition_id);
+
+  void switch_ros2_controllers(
+    const std::vector<std::string>& start, 
+    const std::vector<std::string>& stop);
+
   void req_state_cb(Int8::UniquePtr msg);
 
   State state_ = IDLE;
@@ -39,6 +44,8 @@ private:
 
   std::shared_ptr<rclcpp::Client<lifecycle_msgs::srv::GetState>> ariane_get_state_;
   std::shared_ptr<rclcpp::Client<lifecycle_msgs::srv::ChangeState>> ariane_change_state_;
+
+  rclcpp::Client<controller_manager_msgs::srv::SwitchController>::SharedPtr controller_manager_client_;
 };
 
 #endif  // MAQUETTE_CONTROL__ORCHESTRATOR_NODE_HPP

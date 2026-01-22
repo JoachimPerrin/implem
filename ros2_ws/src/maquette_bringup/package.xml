@@ -3,16 +3,23 @@
 <package format="3">
   <name>maquette_bringup</name>
   <version>0.0.0</version>
-  <description>Define two entrypoints for this project. The first is for launching in simulation: `ros2 launch maquette_bringup gz_sim.launch.py`. The second is a two part launcher on real hardware. On chip:`ros2 launch maquette_bringup hardware_embedded.launch.py`; On separate computer: `ros2 launch maquette_bringup distant_computer.launch.py` </description>
+  <description>Launch files for simulation and hardware deployment</description>
   <maintainer email="joachimperrin1@gmail.com">joachimperrin</maintainer>
-  <license>TODO: License declaration</license>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <exec_depend>maquette_description</exec_depend>
+  <exec_depend>maquette_control</exec_depend>
+  <exec_depend>maquette_hardware</exec_depend>
 
-  <test_depend>ament_lint_auto</test_depend>
-  <test_depend>ament_lint_common</test_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>imu_sensor_broadcaster</exec_depend>
+  <exec_depend>pid_controller</exec_depend>
+
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

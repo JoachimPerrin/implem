@@ -16,10 +16,10 @@
   </ros2_control>
 
   <gazebo>
-      <plugin 
+      <plugin
           filename="/opt/ros/jazzy/lib/libgz_ros2_control-system.so"
           name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-          <parameters>$(find maquette_bringup)/config/maquette_controllers.yaml</parameters>
+          <parameters>$(find maquette_hardware)/config/maquette_controllers.yaml</parameters>
       </plugin>
   </gazebo>
 

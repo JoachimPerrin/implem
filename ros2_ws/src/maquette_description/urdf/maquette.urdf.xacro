@@ -6,9 +6,33 @@
     <xacro:include filename="materials.xacro"/>
     <xacro:include filename="geometry.xacro"/>
 
+    <link name="world"/>
+
     <xacro:maquette_geometry/>
 
+    <joint name="world_to_base" type="continuous">
+      <parent link="world"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+    
     <xacro:if value="$(arg simulated)">
+        <gazebo reference="base_link">
+            <material>
+                <ambient>0.5 0.5 0.5 1</ambient>
+                <diffuse>0.5 0.5 0.5 1</diffuse>
+                <specular>0.5 0.5 0.5 1</specular>
+            </material>
+        </gazebo>
+
+        <gazebo reference="needle">
+            <material>
+                <ambient>0.0 0.0 1.0 1</ambient>
+                <diffuse>0.0 0.0 1.0 1</diffuse>
+                <specular>0.5 0.5 0.5 1</specular> 
+            </material>
+        </gazebo>
         <xacro:include filename="../ros2_control/gazebo.ros2_control.xacro"/>
         <xacro:include filename="gazebo.sensors.xacro"/>
         <gazebo>
