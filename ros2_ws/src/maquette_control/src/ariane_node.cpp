@@ -4,6 +4,7 @@ static constexpr std::chrono::milliseconds ARIANE_PERIOD_MS = 50ms;
 
 ArianeNode::CallbackReturn ArianeNode::on_configure(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Configuring ariane node");
 
   cmd_msg_.dof_names = {"needle_joint"};
@@ -16,6 +17,7 @@ ArianeNode::CallbackReturn ArianeNode::on_configure(const rclcpp_lifecycle::Stat
 
 ArianeNode::CallbackReturn ArianeNode::on_activate(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Activating ariane node");
 
   cmd_pose_pub_->on_activate();
@@ -41,6 +43,7 @@ ArianeNode::CallbackReturn ArianeNode::on_activate(const rclcpp_lifecycle::State
 
 ArianeNode::CallbackReturn ArianeNode::on_deactivate(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Deactivating ariane node");
 
   compressed_image_sub_.reset();
@@ -52,6 +55,7 @@ ArianeNode::CallbackReturn ArianeNode::on_deactivate(const rclcpp_lifecycle::Sta
 
 ArianeNode::CallbackReturn ArianeNode::on_cleanup(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Cleaning up ariane node");
 
   cmd_pose_pub_.reset();
@@ -61,6 +65,7 @@ ArianeNode::CallbackReturn ArianeNode::on_cleanup(const rclcpp_lifecycle::State 
 
 ArianeNode::CallbackReturn ArianeNode::on_shutdown(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Shutting down ariane node");
 
   cmd_timer_.reset();

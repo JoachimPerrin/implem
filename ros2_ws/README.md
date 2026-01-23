@@ -1,33 +1,13 @@
-# Implementation Project
-![OS](https://img.shields.io/ubuntu/v/ubuntu-wallpapers/noble)
-![Ros_2](https://img.shields.io/ros/v/jazzy/rclcpp)
 
-This project is an advanced coursework aiming to control a 1DoF robot with IMU sensor.
+### Appendix
 
-### Summary
+- [through cli](#1---using-i2cgpio-through-cli)
 
-- [project overview](#project-overview)
-
-### Project Overview
-
-### Hardware
-
-The platform I am working on is a simple 1Dof robotic system, relying on a [raspberry pi 3b+][1] microcontroller, [Grove base][2], [I2C motor driver][3],  [IMU][4] and a [Camera][5].
-
-#### Scope
-
-In this project, I aim to implement two mutually exclusive modes:
-- Compass mode (imu driven): velocity control to steadily point the north.
-- Guide mode (camera driven): force control to follow a visible line on the ground
-
-These should be working both in simulation and on hardware.
-
-### Using I2C/GPIO through cli
+#### 1 - Using I2C/GPIO through cli
 
 ```bash
 i2cset -y 1 0x14 0x02 0x00 0x55 i
 ```
-
 <details>
   <summary>command details</summary>
 
@@ -60,13 +40,12 @@ watch -n 0.1 gpioget 0 5 6
 | `5 6` | the two port to monitor, each corresponding to one of the encoder's increments (depend on the wiring) |
 
 </details>
-
 ### Accessing rasberry through ssh
 
 First, you need both your rasberry and host machine connected to the same network. Then, you can use `hostname -I` in the rasberry to get its ip adress so that you can access it remotely.
 
 ```bash
-ssh jopi@<pi_address=172.20.10.3>
+ssh jopi@<pi_address>
 ```
 And enter your password
 
@@ -80,17 +59,17 @@ Then all you need is to `export PI_ADRR=172.20.10.2` for example and its all set
 
 ### Crosscompilation through docker 
 
-```bash
-docker build -t ros2pi-dev --target base .
-docker build -t ros2pi-builder .
+```shell
+docker build --target base -t rpi-dev .
+docker build -t rpi-builder .
+```
+
+```shell
+docker run -it --rm --name ros2-dev -v $(pwd)/ros2_ws/src:/ros2_ws/src ros2pi-dev
 ```
 
 ```bash
-docker run -it --rm -v ~/implem/ros2_ws:/home/ros2_ws ros2pi-dev
-```
-
-```bash
-. build_and_forward.sh
+. cross_compile.sh
 ```
 
 [1]: https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf
@@ -100,11 +79,44 @@ docker run -it --rm -v ~/implem/ros2_ws:/home/ros2_ws ros2pi-dev
 [5]: TODO: add camera documentation link
 
 
+#### ROS2 architecture
+
+```plantuml
+@startuml
+```
+
+- **compass/arian nodes:**
+
+Designed as lifecycle nodes -> switch possible, free bandwidth when on the other mode. 
+Using SensorDataQoS (best effort). 
+
+- **orchestrator node:**
+
+Fsm, switch controllers and above nodes. 
+
+- **ros2 control:**
+
+pid control.
+compass = position as goal but velocity control make it smoother.
+ariane = spring-damper for natural/comfortable guidance interface. 
+
+#### Simuation
+
+- **gazebo sensor plugins:**
+
+- **URDFs:**
+
+#### Hardware
+
+- **imu driver**
+
+- **motor driver**
+
+- **camera driver**
+
 # TODO
 
-Pour l'imu et la camera, les nodes devraient probablement être composable pour pouvoir les géchan dynamically + accel le transfert de donné via mutlithreaded choses?
-
-Pareil pour l'encoder? 
+refaire le build_and_forward avec `colcon build --packages-select maquette_hardware`.
 
 ---
 ![plan](/ros2_ws/doc/img/implem_plan.drawio.png "diagram")
@@ -120,4 +132,4 @@ on simulation, gazebo provides sensor plugins.
 
 - [ ] read ros2 plugin doc
 - [ ] find doc libgpiod
-- [ ] parse ros2 control to select controllers
+- [x] parse ros2 control to select controllers

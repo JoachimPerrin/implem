@@ -163,6 +163,20 @@ std::vector<hardware_interface::StateInterface> MaquetteSystem::export_state_int
   state_interfaces.emplace_back(hardware_interface::StateInterface(
     "imu_sensor", "orientation.w", &hw_imu_orientation_[3]));
 
+  state_interfaces.emplace_back(hardware_interface::StateInterface(
+    "imu_sensor", "angular_velocity.x", &hw_imu_angular_velocity_[0]));
+  state_interfaces.emplace_back(hardware_interface::StateInterface(
+    "imu_sensor", "angular_velocity.y", &hw_imu_angular_velocity_[1]));
+  state_interfaces.emplace_back(hardware_interface::StateInterface(
+    "imu_sensor", "angular_velocity.z", &hw_imu_angular_velocity_[2]));
+
+  state_interfaces.emplace_back(hardware_interface::StateInterface(
+    "imu_sensor", "linear_acceleration.x", &hw_imu_linear_acceleration_[0]));
+  state_interfaces.emplace_back(hardware_interface::StateInterface(
+    "imu_sensor", "linear_acceleration.y", &hw_imu_linear_acceleration_[1]));
+  state_interfaces.emplace_back(hardware_interface::StateInterface(
+    "imu_sensor", "linear_acceleration.z", &hw_imu_linear_acceleration_[2]));
+
   return state_interfaces;
 }
 

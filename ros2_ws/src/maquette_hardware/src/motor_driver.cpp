@@ -14,7 +14,7 @@ MotorDriver::~MotorDriver() {
 
 void MotorDriver::stop() {
     // Send 0 speed
-    uint8_t buffer[3] = {MOTOR_SET_SPEED_REG, 0x00, 0x00}; // Command, Speed, Dummy
+    // uint8_t buffer[3] = {MOTOR_SET_SPEED_REG, 0x00, 0x00}; // Command, Speed, Dummy
     // Note: Grove logic varies. Safest is usually just sending speed 0.
     set_speed(0.0);
 }

@@ -4,6 +4,7 @@ static constexpr std::chrono::milliseconds COMPASS_PERIOD_MS = 50ms;
 
 CompassNode::CallbackReturn CompassNode::on_configure(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Configuring compass node");
 
   // Initialize message
@@ -18,6 +19,7 @@ CompassNode::CallbackReturn CompassNode::on_configure(const rclcpp_lifecycle::St
 
 CompassNode::CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Activating compass node");
 
   imu_data_received_ = false;
@@ -53,6 +55,7 @@ CompassNode::CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::Sta
 
 CompassNode::CallbackReturn CompassNode::on_deactivate(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Deactivating compass node");
   
   // Disable subscription and publish timer
@@ -65,6 +68,7 @@ CompassNode::CallbackReturn CompassNode::on_deactivate(const rclcpp_lifecycle::S
 
 CompassNode::CallbackReturn CompassNode::on_cleanup(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Cleaning up compass node");
   cmd_pose_pub_.reset();
   return CallbackReturn::SUCCESS;
@@ -72,6 +76,7 @@ CompassNode::CallbackReturn CompassNode::on_cleanup(const rclcpp_lifecycle::Stat
 
 CompassNode::CallbackReturn CompassNode::on_shutdown(const rclcpp_lifecycle::State & state)
 {
+  (void)state;
   RCLCPP_INFO(this->get_logger(), "Shutting down compass node");
   cmd_timer_.reset();
   cmd_pose_pub_.reset();

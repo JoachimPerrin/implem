@@ -56,9 +56,9 @@ private:
   double hw_joint_command_ = 0.0; // PWM ou Vitesse cible selon ta logique
 
   // IMU Sensor
-  double hw_imu_orientation_[4]; // x, y, z, w
-  // double hw_imu_angular_vel_[3]; // Si tu utilises le gyro
-  // double hw_imu_linear_acc_[3];  // Si tu utilises l'accel
+  double hw_imu_orientation_[4];
+  double hw_imu_angular_velocity_[3];
+  double hw_imu_linear_acceleration_[3];
 
   // Parameters
   std::string gpio_bus_name_;
