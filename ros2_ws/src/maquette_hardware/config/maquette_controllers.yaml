@@ -27,24 +27,24 @@ vel_ctrl:
   ros__parameters:
     dof_names:
       - needle_joint
-
     command_interface: velocity
     reference_and_state_interfaces: ["position"]
+    angle_wraparound: true
 
     gains:
       needle_joint: 
-        p: 5.0
-        i: 0.0
-        d: 0.0
+        p: 3.0
+        i: 0.05
+        d: 0.5
         antiwindup_strategy: "conditional_integration"
 
 effort_ctrl:
   ros__parameters:
     dof_names:
       - needle_joint
-
     command_interface: effort
     reference_and_state_interfaces: ["position"]
+    angle_wraparound: true
 
     gains:
       needle_joint:

@@ -1,4 +1,6 @@
-#pragma once
+#ifndef MAQUETTE_HARDWARE__IMU_DRIVER_HPP
+#define MAQUETTE_HARDWARE__IMU_DRIVER_HPP
+
 #include <memory>
 #include <cmath>
 #include "maquette_hardware/i2c_helper.hpp"
@@ -7,26 +9,49 @@
 
 class ImuDriver {
 public:
-    struct MagnetometerData {
-        double x, y, z;
-    };
+  struct MagnetometerData {
+      double x, y, z;
+  };
 
-    explicit ImuDriver(std::shared_ptr<I2CHelper> i2c);
-    ~ImuDriver() = default;
+  explicit ImuDriver(std::shared_ptr<I2CHelper> i2c);
+  ~ImuDriver() = default;
 
-    // Reads the AK09918 (Magnetometer)
-    MagnetometerData read_magnetometer();
-
-    // Placeholder if you need Accel/Gyro later
-    // void read_accel_gyro(); 
+  MagnetometerData read_magnetometer();
 
 private:
-    void init_ak09918();
-    void init_lcm20600();
+  void init_ak09918();
+  void init_lcm20600();
 
-    std::shared_ptr<I2CHelper> i2c_;
-    
-    // Default Addresses for Grove - IMU 9DOF
-    static constexpr uint8_t ADDR_AK09918 = 0x0C;
-    static constexpr uint8_t ADDR_LCM20600 = 0x69;
+  std::shared_ptr<I2CHelper> i2c_;
+
+  /// @brief Magnetometer i2c address
+  static constexpr uint8_t AK09918_I2C_ADDR = 0x0c;
+  /// @brief Magnometer control settings
+  static constexpr uint8_t AK09918_CNTL2 = 0x31;
+  /// @brief Magnometer control settings
+  static constexpr uint8_t AK09918_CNTL3 = 0x32;
+  /// @brief Bit reset
+  static constexpr uint8_t AK09918_SRST_BIT = 0x01;
+  /// @brief Mode continuous 100Hz
+  static constexpr uint8_t AK09918_CONTINUOUS_100HZ = 0x08; // 0x02 = 10Hz / 0x04 = 20Hz / 0x06 = 50Hz
+  /// @brief Data ready
+  static constexpr uint8_t AK09918_DRDY_BIT = 0x01;
+  /// @brief Sensor overflow
+  static constexpr uint8_t AK09918_HOFL_BIT = 0x08;
+
+  /// @brief Accelero-Gyrometer i2c address
+  static constexpr uint8_t ICM20600_I2C_ADDR = 0x69;
+  /// @brief Power management
+  static constexpr uint8_t ICM20600_PWR_MGMT_1 = 0x6b;
+
+  /// @brief 0.15 according to documentation @details "3-Axis Electronic Compass with 0.15 μT/LSB (typ.) sensitivity"
+  static constexpr double SENSITIVITY = 0.15;
+  
+  /// @brief offsets caused by the motor
+
+  static constexpr double HARD_IRON_X = -37.5;
+  static constexpr double HARD_IRON_Y = -27.5;
+
 };
+
+#endif // MAQUETTE_HARDWARE__IMU_DRIVER_HPP

@@ -16,7 +16,7 @@ def generate_launch_description():
     rviz_config = PathJoinSubstitution([pkg_bringup, 'rviz', 'pilot_view.rviz'])
     rviz = Node(
         package='rviz2', executable='rviz2',
-        # arguments=['-d', rviz_config] TODO: configure the rviz window
+        arguments=['-d', rviz_config]
     )
 
     return LaunchDescription([

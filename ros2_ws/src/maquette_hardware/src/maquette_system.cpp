@@ -3,7 +3,8 @@
 namespace maquette_hardware
 {
 
-hardware_interface::CallbackReturn MaquetteSystem::on_init(const hardware_interface::HardwareComponentInterfaceParams & params)
+hardware_interface::CallbackReturn MaquetteSystem::on_init(
+  const hardware_interface::HardwareComponentInterfaceParams & params)
 {
   if (hardware_interface::SystemInterface::on_init(params) != hardware_interface::CallbackReturn::SUCCESS)
     return hardware_interface::CallbackReturn::ERROR;
@@ -11,7 +12,6 @@ hardware_interface::CallbackReturn MaquetteSystem::on_init(const hardware_interf
   // Read URDF variables
   gpio_bus_name_ = info_.hardware_parameters["gpio_bus_name"];
   i2c_bus_ = stod(info_.hardware_parameters["i2c_bus"]);
-  motor_addr_ = stod(info_.hardware_parameters["motor_address"]);
   line_offset_a_ = stoi(info_.hardware_parameters["encoder_line_a"]);
   line_offset_b_ = stoi(info_.hardware_parameters["encoder_line_b"]);
 
@@ -72,23 +72,15 @@ hardware_interface::CallbackReturn MaquetteSystem::on_init(const hardware_interf
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::CallbackReturn MaquetteSystem::on_configure(const rclcpp_lifecycle::State & /*previous_state*/)
+hardware_interface::CallbackReturn MaquetteSystem::on_configure(
+  const rclcpp_lifecycle::State & /*previous_state*/)
 {
   try {
     i2c_helper_ = std::make_shared<I2CHelper>(i2c_bus_);
 
     imu_driver_ = std::make_unique<ImuDriver>(i2c_helper_);
-    motor_driver_ = std::make_unique<MotorDriver>(i2c_helper_, motor_addr_);
+    motor_driver_ = std::make_unique<MotorDriver>(i2c_helper_);
     encoder_driver_ = std::make_unique<EncoderDriver>(gpio_bus_name_, line_offset_a_, line_offset_b_);
-
-    // for (const auto & [name, descr] : joint_state_interfaces_)
-    // {
-    //   set_state(name, 0.0);
-    // }
-    // for (const auto & [name, descr] : joint_command_interfaces_)
-    // {
-    //   set_command(name, 0.0);
-    // }
 
     RCLCPP_INFO(rclcpp::get_logger("MaquetteSystem"), "Hardware Configured!");
   } catch (const std::exception & e) {
@@ -100,12 +92,17 @@ hardware_interface::CallbackReturn MaquetteSystem::on_configure(const rclcpp_lif
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::CallbackReturn MaquetteSystem::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
+hardware_interface::CallbackReturn MaquetteSystem::on_activate(
+  const rclcpp_lifecycle::State & /*previous_state*/)
 {
   // Reinitialize buffer variables
   hw_joint_position_ = 0.0;
   hw_joint_velocity_ = 0.0;
-  hw_joint_command_ = 0.0;
+  hw_command_velocity_ = 0.0;
+  hw_command_effort_ = 0.0;
+
+  first_run_filter_ = true;
+  first_run_pos_ = true;
 
   // for (const auto & [name, descr] : joint_state_interfaces_)
   // {
@@ -115,31 +112,110 @@ hardware_interface::CallbackReturn MaquetteSystem::on_activate(const rclcpp_life
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::CallbackReturn MaquetteSystem::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
+hardware_interface::CallbackReturn MaquetteSystem::on_deactivate(
+  const rclcpp_lifecycle::State & /*previous_state*/)
 {
   motor_driver_->stop();
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::return_type MaquetteSystem::read(const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
+hardware_interface::return_type MaquetteSystem::read(
+  const rclcpp::Time & /*time*/, const rclcpp::Duration & period)
 {
-  hw_joint_position_ = encoder_driver_->get_position();
-  hw_joint_velocity_ = encoder_driver_->get_velocity();
+
+  double current_pos_cumul = encoder_driver_->get_position();
+  double dt = period.seconds();
+
+  // DEBUG
+  // rclcpp::Clock clock(RCL_STEADY_TIME);
+  // double current_config_ticks = 210.0; 
+  // double estimated_raw_ticks = current_pos_cumul * (current_config_ticks / (2.0 * M_PI));
+  // RCLCPP_INFO_THROTTLE(rclcpp::get_logger("Calibration"), clock, 500, 
+  //     "Pos Rad: %.3f | Ticks Estimés: %.1f", 
+  //     current_pos_cumul, estimated_raw_ticks);
+  
+  if (first_run_pos_) {
+    last_pos_cumul_ = current_pos_cumul;
+    first_run_pos_ = false;
+  }
+
+  if (dt > 0.0) {
+    double raw_vel = (current_pos_cumul - last_pos_cumul_) / dt;
+    hw_joint_velocity_ = (0.2 * raw_vel) + (0.8 * hw_joint_velocity_);
+    last_pos_cumul_ = current_pos_cumul;
+  }
+  hw_joint_position_ = current_pos_cumul;
+
 
   auto mag_data = imu_driver_->read_magnetometer();
+  if (first_run_filter_) {
+    filtered_mag_x_ = mag_data.x;
+    filtered_mag_y_ = mag_data.y;
+    first_run_filter_ = false;
+  } else {
+    constexpr double alpha = 0.1;
+    filtered_mag_x_ = (alpha * mag_data.x) + ((1.0 - alpha) * filtered_mag_x_);
+    filtered_mag_y_ = (alpha * mag_data.y) + ((1.0 - alpha) * filtered_mag_y_);
+  }
+  double yaw = atan2(filtered_mag_y_, -filtered_mag_x_);
 
-  double yaw = atan2(mag_data.y, mag_data.x);
-  hw_imu_orientation_[0] = 0.0; // x
-  hw_imu_orientation_[1] = 0.0; // y
-  hw_imu_orientation_[2] = sin(yaw / 2.0); // z
-  hw_imu_orientation_[3] = cos(yaw / 2.0); // w
+  hw_imu_orientation_[0] = 0.0; 
+  hw_imu_orientation_[1] = 0.0;
+  hw_imu_orientation_[2] = sin(yaw / 2.0); 
+  hw_imu_orientation_[3] = cos(yaw / 2.0);
+
+  for(int i=0; i<3; i++) {
+    hw_imu_angular_velocity_[i] = 0.0;
+    hw_imu_linear_acceleration_[i] = 0.0;
+  }
 
   return hardware_interface::return_type::OK;
 }
 
-hardware_interface::return_type MaquetteSystem::write(const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
+hardware_interface::return_type MaquetteSystem::write(
+  const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
-  motor_driver_->set_speed(hw_joint_command_);
+  constexpr double MAX_PWM = 255.0;
+  constexpr double MAX_VOLTAGE = 6.0;
+  constexpr double MAX_SPEED_RAD_S = 10.47;
+
+  int16_t pwm_out = 0;
+
+  // -- CHOIX DU MODE --
+  if (std::abs(hw_command_velocity_) > 0.001) {
+  pwm_out = static_cast<int16_t>((hw_command_velocity_ / MAX_SPEED_RAD_S) * MAX_PWM);
+  } else if (std::abs(hw_command_effort_) > 0.001) {
+    pwm_out = static_cast<int16_t>((hw_command_effort_ / MAX_VOLTAGE) * MAX_PWM);
+  }
+
+  // -- COMPENSATION DE FRICTION --
+  constexpr int16_t FRICTION_OFFSET = 30;
+  if (pwm_out > 0) {
+    pwm_out = std::min(static_cast<int16_t>(MAX_PWM), static_cast<int16_t>(pwm_out + FRICTION_OFFSET));
+  } else if (pwm_out < 0) { // CORRECTION : < 0 et non < 0.1
+    pwm_out = std::max(static_cast<int16_t>(-MAX_PWM), static_cast<int16_t>(pwm_out - FRICTION_OFFSET));
+  }
+
+  motor_driver_->set_speed(pwm_out);
+
+  return hardware_interface::return_type::OK;
+}
+
+hardware_interface::return_type MaquetteSystem::perform_command_mode_switch(
+  const std::vector<std::string> & /*start_interfaces*/,
+  const std::vector<std::string> & stop_interfaces)
+{
+  // Si un contrôleur s'arrête, on remet sa commande hardware à zéro par sécurité.
+  for (const auto & interface : stop_interfaces) {
+    if (interface == "needle_joint/velocity") {
+      hw_command_velocity_ = 0.0;
+      RCLCPP_INFO(get_logger(), "Velocity interface released and reset to 0.0");
+    }
+    if (interface == "needle_joint/effort") {
+      hw_command_effort_ = 0.0;
+      RCLCPP_INFO(get_logger(), "Effort interface released and reset to 0.0");
+    }
+  }
   return hardware_interface::return_type::OK;
 }
 
@@ -185,9 +261,9 @@ std::vector<hardware_interface::CommandInterface> MaquetteSystem::export_command
   std::vector<hardware_interface::CommandInterface> command_interfaces;
 
   command_interfaces.emplace_back(hardware_interface::CommandInterface(
-    "needle_joint", hardware_interface::HW_IF_VELOCITY, &hw_joint_command_));
+    "needle_joint", hardware_interface::HW_IF_VELOCITY, &hw_command_velocity_));
   command_interfaces.emplace_back(hardware_interface::CommandInterface(
-    "needle_joint", hardware_interface::HW_IF_EFFORT, &hw_joint_command_));
+    "needle_joint", hardware_interface::HW_IF_EFFORT, &hw_command_effort_));
 
   return command_interfaces;
 }

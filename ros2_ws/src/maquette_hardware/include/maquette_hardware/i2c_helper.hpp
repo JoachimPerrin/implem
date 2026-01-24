@@ -73,7 +73,6 @@ public:
     return true;
   }
 
-  // FIXME: review this
   bool write_bytes(uint8_t dev_addr, uint8_t reg_addr, uint8_t *data, uint8_t len)
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -87,7 +86,6 @@ public:
     }
 
     if (ioctl(fd_, I2C_SLAVE, dev_addr) < 0) return false;
-    
     if (write(fd_, buf, len + 1) != (ssize_t)(len + 1)) return false;
 
     return true;

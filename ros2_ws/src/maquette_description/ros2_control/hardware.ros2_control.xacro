@@ -7,8 +7,7 @@
   
       <param name="gpio_bus_name">gpiochip0</param>
       <param name="i2c_bus">1</param>
-      <param name="motor_i2c_addr">20</param>
-      <param name="motor_address">0x14</param>
+      <!-- <param name="motor_i2c_addr">0x14</param> kinda hardcoded in the driver -->
       <param name="encoder_line_a">5</param>
       <param name="encoder_line_b">6</param>
     </hardware>

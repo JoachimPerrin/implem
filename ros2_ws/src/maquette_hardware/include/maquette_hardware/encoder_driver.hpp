@@ -8,9 +8,10 @@
 #include <string>
 #include <gpiod.h>
 
+// FIXME: À voir si il y a des skips. Pour y remédier, soit tenter de passer en module noyau, soit passer par PREEMPT_RT
+
 /**
  * @brief Define the Encoder communication. Handle interruptions in a separate thread.
- * 
  */
 class EncoderDriver
 {
@@ -20,7 +21,8 @@ public:
    * @details Assumes position and velocity are zero at instanciation
    *
    * @param chip_name 
-   * @param line_offset 
+   * @param line_offset_a 
+   * @param line_offset_b 
    */
   EncoderDriver(const std::string &chip_name, int line_offset_a, int line_offset_b);
 
@@ -35,12 +37,6 @@ public:
    */
   double get_position();
 
-  /**
-   * @brief Get the velocity in rad/s
-   * @return double
-   */
-  double get_velocity();
-
 private:
   /**
    * @brief threaded loop listening to the encoder interruptions.
@@ -53,14 +49,9 @@ private:
 
   std::thread listener_thread_;
   std::atomic<bool> running_;
-
   std::atomic<int> tick_count_;
 
-  // Velocity computation attributes
-  std::mutex vel_mutex_;
-  std::chrono::time_point<std::chrono::steady_clock> last_time_;
-  int last_tick_count_;
-
+  static constexpr uint TICKS_PER_REV = 210;
 };
 
 #endif // MAQUETTE_HARDWARE__ENCODER_DRIVER_HPP

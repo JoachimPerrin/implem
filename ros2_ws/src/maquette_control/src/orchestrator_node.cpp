@@ -30,6 +30,16 @@ OrchestratorNode::OrchestratorNode()
 
   controller_manager_client_ = this->create_client<controller_manager_msgs::srv::SwitchController>(
     "/controller_manager/switch_controller");
+  
+  RCLCPP_INFO(this->get_logger(), "En attente des noeuds de controle...");
+  while (!compass_change_state_->wait_for_service(std::chrono::seconds(1))) {
+    if (!rclcpp::ok()) return;
+    RCLCPP_WARN(this->get_logger(), "En attente du service compass_node/change_state...");
+  }
+  while (!ariane_change_state_->wait_for_service(std::chrono::seconds(1))) {
+    if (!rclcpp::ok()) return;
+  }
+  RCLCPP_INFO(this->get_logger(), "Noeuds prets. Lancement de la configuration.");
 
   trigger_transition(compass_change_state_, LT_CONFIGURE);
   trigger_transition(ariane_change_state_, LT_CONFIGURE);
@@ -90,9 +100,9 @@ void OrchestratorNode::req_state_cb(Int8::UniquePtr msg)
         switch_ros2_controllers(VEL_CTRL, NO_CTRL);
         trigger_transition(compass_change_state_, LT_ACTIVATE);
       },
-      // To COMPASS -> activate ariane_node & switch ros2_control to effort controller
-      [this, EFF_CTRL, NO_CTRL](){
-        switch_ros2_controllers(EFF_CTRL, NO_CTRL);
+      // To ARIANE -> activate ariane_node & switch ros2_control to effort controller
+      [this, /*EFF_CTRL*/ VEL_CTRL, NO_CTRL](){
+        switch_ros2_controllers(/*FIXME: EFF_CTRL*/ VEL_CTRL, NO_CTRL);
         trigger_transition(ariane_change_state_, LT_ACTIVATE);
       }
     },

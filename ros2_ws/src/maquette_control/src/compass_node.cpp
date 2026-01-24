@@ -2,7 +2,8 @@
 
 static constexpr std::chrono::milliseconds COMPASS_PERIOD_MS = 50ms;
 
-CompassNode::CallbackReturn CompassNode::on_configure(const rclcpp_lifecycle::State & state)
+CompassNode::CallbackReturn CompassNode::on_configure(
+  const rclcpp_lifecycle::State & state)
 {
   (void)state;
   RCLCPP_INFO(this->get_logger(), "Configuring compass node");
@@ -17,7 +18,8 @@ CompassNode::CallbackReturn CompassNode::on_configure(const rclcpp_lifecycle::St
   return CallbackReturn::SUCCESS;
 }
 
-CompassNode::CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::State & state)
+CompassNode::CallbackReturn CompassNode::on_activate(
+  const rclcpp_lifecycle::State & state)
 {
   (void)state;
   RCLCPP_INFO(this->get_logger(), "Activating compass node");
@@ -25,18 +27,25 @@ CompassNode::CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::Sta
   imu_data_received_ = false;
 
   cmd_pose_pub_->on_activate();
+  cmd_msg_.dof_names = {"needle_joint"};
 
   // cmd_vel Publisher
   auto cmd_cb = [this]() -> void {
-    if (!imu_data_received_)
-      {
-          RCLCPP_WARN(this->get_logger(), "En attente des données IMU...");
-          return;
-      }
-      // TODO: Calcul du goal ici
-      cmd_msg_.values = {0.0};
-      this->cmd_pose_pub_->publish(cmd_msg_);
-    };
+    if (!imu_data_received_) {
+      RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 2000, 
+        "En attente des données IMU...");
+      return;
+    }
+
+    double z = imu_msg_.orientation.z;
+    double w = imu_msg_.orientation.w;
+    double imu_yaw = 2.0 * std::atan2(z, w);
+
+    static double filtered_yaw = imu_yaw;
+    filtered_yaw = (0.05 * imu_yaw) + (0.95 * filtered_yaw);
+    cmd_msg_.values = {-filtered_yaw};
+    this->cmd_pose_pub_->publish(cmd_msg_);
+  };
 
   cmd_timer_ = this->create_wall_timer(COMPASS_PERIOD_MS, cmd_cb);
 
@@ -46,14 +55,15 @@ CompassNode::CallbackReturn CompassNode::on_activate(const rclcpp_lifecycle::Sta
       imu_data_received_ = true;
     };
   imu_sub_ = this->create_subscription<Imu>(
-    "/imu",
+    "imu_broadcaster/imu",
     rclcpp::SensorDataQoS(),
     imu_cb);
 
   return CallbackReturn::SUCCESS;
 }
 
-CompassNode::CallbackReturn CompassNode::on_deactivate(const rclcpp_lifecycle::State & state)
+CompassNode::CallbackReturn CompassNode::on_deactivate(
+  const rclcpp_lifecycle::State & state)
 {
   (void)state;
   RCLCPP_INFO(this->get_logger(), "Deactivating compass node");
@@ -66,7 +76,8 @@ CompassNode::CallbackReturn CompassNode::on_deactivate(const rclcpp_lifecycle::S
   return CallbackReturn::SUCCESS;
 }
 
-CompassNode::CallbackReturn CompassNode::on_cleanup(const rclcpp_lifecycle::State & state)
+CompassNode::CallbackReturn CompassNode::on_cleanup(
+  const rclcpp_lifecycle::State & state)
 {
   (void)state;
   RCLCPP_INFO(this->get_logger(), "Cleaning up compass node");
@@ -74,7 +85,8 @@ CompassNode::CallbackReturn CompassNode::on_cleanup(const rclcpp_lifecycle::Stat
   return CallbackReturn::SUCCESS;
 }
 
-CompassNode::CallbackReturn CompassNode::on_shutdown(const rclcpp_lifecycle::State & state)
+CompassNode::CallbackReturn CompassNode::on_shutdown(
+  const rclcpp_lifecycle::State & state)
 {
   (void)state;
   RCLCPP_INFO(this->get_logger(), "Shutting down compass node");

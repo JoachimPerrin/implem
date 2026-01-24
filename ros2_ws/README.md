@@ -72,13 +72,6 @@ docker run -it --rm --name ros2-dev -v $(pwd)/ros2_ws/src:/ros2_ws/src ros2pi-de
 . cross_compile.sh
 ```
 
-[1]: https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf
-[2]: https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/
-[3]: https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/
-[4]: https://wiki.seeedstudio.com/Grove-IMU_9DOF-lcm20600+AK09918/
-[5]: TODO: add camera documentation link
-
-
 #### ROS2 architecture
 
 ```plantuml

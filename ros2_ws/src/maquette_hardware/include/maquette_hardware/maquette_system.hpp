@@ -17,7 +17,6 @@ namespace maquette_hardware
 class MaquetteSystem : public hardware_interface::SystemInterface
 {
 public:
-  // LifecycleNode Interface (ros2_control gère le cycle de vie automatiquement)
 
   hardware_interface::CallbackReturn on_init(
     const hardware_interface::HardwareComponentInterfaceParams & params) override;
@@ -31,15 +30,16 @@ public:
   hardware_interface::CallbackReturn on_deactivate(
     const rclcpp_lifecycle::State & previous_state) override;
 
-
-  // La boucle temps-réel
   hardware_interface::return_type read(
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
   hardware_interface::return_type write(
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
-  // Déclaration des interfaces pour le Controller Manager
+  hardware_interface::return_type perform_command_mode_switch(
+    const std::vector<std::string> & start_interfaces,
+    const std::vector<std::string> & stop_interfaces) override;
+
   std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
   std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
 
@@ -49,11 +49,11 @@ private:
   std::unique_ptr<MotorDriver> motor_driver_;
   std::unique_ptr<EncoderDriver> encoder_driver_;
 
-  // Variables "Tampon" échangées avec ros2_control
-  // Moteur (Joint)
+  // Moteur
   double hw_joint_position_ = 0.0;
   double hw_joint_velocity_ = 0.0;
-  double hw_joint_command_ = 0.0; // PWM ou Vitesse cible selon ta logique
+  double hw_command_velocity_ = 0.0; // rad/s
+  double hw_command_effort_ = 0.0;   // Volts
 
   // IMU Sensor
   double hw_imu_orientation_[4];
@@ -63,8 +63,15 @@ private:
   // Parameters
   std::string gpio_bus_name_;
   int i2c_bus_;
-  int motor_addr_;
   int line_offset_a_, line_offset_b_;
+
+  // Miscaleneous
+  double filtered_mag_x_ = 0.0;
+  double filtered_mag_y_ = 0.0;
+  bool first_run_filter_ = true;
+  double last_pos_cumul_ = 0.0;
+  bool first_run_pos_ = true;
+
 };
 
 } // namespace maquette_hardware
