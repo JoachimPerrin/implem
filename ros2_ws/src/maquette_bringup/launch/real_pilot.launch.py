@@ -24,10 +24,15 @@ def generate_launch_description():
       PythonLaunchDescriptionSource([pkg_control, '/launch/control_logic.launch.py'])
     )
 
-    rviz_config = PathJoinSubstitution([pkg_bringup, 'rviz', 'pilot_view.rviz'])
-    rviz = Node(
-      package='rviz2', executable='rviz2',
-      arguments=['-d', rviz_config]
+    # RViz Node
+    rviz_config_file = PathJoinSubstitution([pkg_bringup, 'rviz', 'robot_view.rviz'])
+    rviz_node = Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2',
+        output='screen',
+        arguments=['-d', rviz_config_file],
+        parameters=[{'use_sim_time': False}]
     )
 
     plot_juggler = Node(
@@ -51,7 +56,7 @@ def generate_launch_description():
     return LaunchDescription([
       verbose_arg,
       logic,
-      rviz,
       plot_juggler,
-      rqt_tuning,rqt_image
+      rqt_tuning,
+      rviz_node,rqt_image
     ])

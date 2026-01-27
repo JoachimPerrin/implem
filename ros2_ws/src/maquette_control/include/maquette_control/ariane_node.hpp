@@ -18,10 +18,14 @@
 #include <opencv2/highgui/highgui.hpp>
 
 using namespace std::chrono_literals;
-
+/**
+ * @brief classic lifecycle node which is used here to capture and analyse the input image
+ * @details Thus it has a deactivate / activate, configure and shutdown as well as a cleanup function
+ */
 class ArianeNode : public rclcpp_lifecycle::LifecycleNode
 {
 public:
+  //makes it a lifecycle node
   explicit ArianeNode(const std::string & node_name, bool intra_process_comms = false)
     : rclcpp_lifecycle::LifecycleNode(
       node_name, rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms))
@@ -49,8 +53,7 @@ private:
   
   void process_image(const cv::Mat & img);
 
-  // TODO: if embedded camera, get image through topic
-  // CompressedImage compressed_image_msg_;
+  CompressedImage compressed_image_msg_;
   MultiDOFCommand cmd_msg_;
   rclcpp::Subscription<CompressedImage>::SharedPtr compressed_image_sub_;
   

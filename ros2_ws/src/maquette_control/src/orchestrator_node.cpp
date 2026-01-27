@@ -14,6 +14,11 @@ static constexpr char const * lifecycle_tuning = "tuning_node";
 static constexpr char const * tuning_get_state_topic = "tuning_node/get_state";
 static constexpr char const * tuning_change_state_topic = "tuning_node/change_state";
 
+
+/**
+ * @brief Construct a new Orchestrator Node:: Orchestrator Node object which is sub to switch_state and prepares ariane and compass nodes to the nconfigure them
+ * 
+ */
 OrchestratorNode::OrchestratorNode()
   : Node("orchestrator_node")
 {
@@ -62,6 +67,12 @@ OrchestratorNode::OrchestratorNode()
   state_ = IDLE;
 }
 
+/**
+ * @brief sends an asynchronus resquest to a lifecycle node
+ * 
+ * @param client 
+ * @param transition_id 
+ */
 void OrchestratorNode::trigger_transition(
   rclcpp::Client<ChangeState>::SharedPtr client, 
   uint8_t transition_id)
@@ -78,7 +89,12 @@ void OrchestratorNode::trigger_transition(
       }
     });
 }
-
+/**
+ * @brief Change the active controllers according to given names in start and stop. Will do so doing it's best effort and as soon as possible
+ * 
+ * @param start 
+ * @param stop 
+ */
 void OrchestratorNode::switch_ros2_controllers(const std::vector<std::string>& start, const std::vector<std::string>& stop)
 {
   auto request = std::make_shared<controller_manager_msgs::srv::SwitchController::Request>();
@@ -96,6 +112,11 @@ void OrchestratorNode::switch_ros2_controllers(const std::vector<std::string>& s
       });
 }
 
+/**
+ * @brief this program compiles the above ones into this one transitionning from any state to the given one
+ * 
+ * @param msg 
+ */
 void OrchestratorNode::req_state_cb(Int8::UniquePtr msg)
 {
   int req_state_id = msg->data;

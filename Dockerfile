@@ -2,11 +2,16 @@ FROM ros:jazzy-ros-base-noble@sha256:c5705f613a6427d07be6f3d0aba40068e16c3dea056
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    ros-jazzy-ros2-control \
-    ros-jazzy-xacro \
-    ros-jazzy-ros2-controllers \
     ros-jazzy-rmw-cyclonedds-cpp \
-    i2c-tools libgpiod-dev && \
+    i2c-tools \
+    libgpiod-dev \
+    ros-jazzy-xacro \
+    ros-jazzy-ros2-control \
+    ros-jazzy-ros2-controllers \
+    ros-jazzy-cv-bridge \
+    ros-jazzy-vision-opencv \
+    ros-jazzy-image-transport \
+    ros-jazzy-sensor-msgs && \
     apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 

@@ -1,8 +1,11 @@
 #include "maquette_hardware/maquette_system.hpp"
 
+
+/**
+ * @brief reads the urdf variables and makes sure everything is in place
+ */
 namespace maquette_hardware
 {
-
 hardware_interface::CallbackReturn MaquetteSystem::on_init(
   const hardware_interface::HardwareComponentInterfaceParams & params)
 {
@@ -72,6 +75,10 @@ hardware_interface::CallbackReturn MaquetteSystem::on_init(
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief Makes every driver it's unique ptr 
+ * 
+ */
 hardware_interface::CallbackReturn MaquetteSystem::on_configure(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
@@ -91,6 +98,10 @@ hardware_interface::CallbackReturn MaquetteSystem::on_configure(
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief resets every buffer variables
+ * 
+ */
 hardware_interface::CallbackReturn MaquetteSystem::on_activate(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
@@ -111,13 +122,21 @@ hardware_interface::CallbackReturn MaquetteSystem::on_activate(
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief stops the motor driver
+
+ * 
+ */
 hardware_interface::CallbackReturn MaquetteSystem::on_deactivate(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
   motor_driver_->stop();
   return hardware_interface::CallbackReturn::SUCCESS;
 }
-
+/**
+ * @brief processes data in a usable version
+ * @details checks for first_run to initialise and then proceeds to execution on loop exucutions
+ */
 hardware_interface::return_type MaquetteSystem::read(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & period)
 {
@@ -166,7 +185,10 @@ hardware_interface::return_type MaquetteSystem::read(
 
   return hardware_interface::return_type::OK;
 }
-
+/**
+ * @brief We determinate if it is velocity or effort cmd and add the offset before setting the speed
+ * 
+ */
 hardware_interface::return_type MaquetteSystem::write(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
@@ -199,6 +221,10 @@ hardware_interface::return_type MaquetteSystem::write(
   return hardware_interface::return_type::OK;
 }
 
+/**
+ * @brief switch off the command mode
+ * 
+ */
 hardware_interface::return_type MaquetteSystem::perform_command_mode_switch(
   const std::vector<std::string> & /*start_interfaces*/,
   const std::vector<std::string> & stop_interfaces)
@@ -216,7 +242,11 @@ hardware_interface::return_type MaquetteSystem::perform_command_mode_switch(
   }
   return hardware_interface::return_type::OK;
 }
-
+/**
+ * @brief sets the interface up for each component state
+ * 
+ * @return std::vector<hardware_interface::StateInterface> 
+ */
 std::vector<hardware_interface::StateInterface> MaquetteSystem::export_state_interfaces()
 {
   std::vector<hardware_interface::StateInterface> state_interfaces;
@@ -254,6 +284,11 @@ std::vector<hardware_interface::StateInterface> MaquetteSystem::export_state_int
   return state_interfaces;
 }
 
+/**
+ * @brief sets the interface for the command
+ * 
+ * @return std::vector<hardware_interface::CommandInterface> 
+ */
 std::vector<hardware_interface::CommandInterface> MaquetteSystem::export_command_interfaces()
 {
   std::vector<hardware_interface::CommandInterface> command_interfaces;

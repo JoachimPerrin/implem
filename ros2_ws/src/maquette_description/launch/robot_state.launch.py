@@ -21,16 +21,23 @@ def generate_launch_description():
     ])
     robot_description = {'robot_description': robot_description_content}
 
-    # Node RSP
+    # Robot State Publisher
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='both',
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
+    # Joint State Publisher 
+    joint_state_publisher = Node(
+        package='joint_state_publisher',
+        executable='joint_state_publisher',
+        parameters=[{'use_sim_time': use_sim_time}]
+    )
 
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='false'),
-        DeclareLaunchArgument('simulated', default_value='false', description='Load Gazebo plugins vs Hardware'),
-        robot_state_publisher
+        DeclareLaunchArgument('simulated', default_value='false'),
+        robot_state_publisher,
+        joint_state_publisher
     ])

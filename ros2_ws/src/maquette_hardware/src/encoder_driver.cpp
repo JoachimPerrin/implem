@@ -2,6 +2,13 @@
 #include <stdexcept>
 #include <math.h>
 
+/**
+ * @brief Construct a new Encoder Driver:: Encoder Driver object
+ * @details using the gpiod and open the chip by it's name, then get line a and b (using an offset) and  use line a to resquest all event type followed by lineb in input of events
+ * @param chip_name 
+ * @param line_offset_a 
+ * @param line_offset_b 
+ */
 EncoderDriver::EncoderDriver(const std::string &chip_name, int line_offset_a, int line_offset_b)
   : running_(true), tick_count_(0)
 {
@@ -20,6 +27,10 @@ EncoderDriver::EncoderDriver(const std::string &chip_name, int line_offset_a, in
   listener_thread_ = std::thread(&EncoderDriver::listen_loop, this);
 }
 
+/**
+ * @brief Destroy the Encoder Driver:: Encoder Driver object
+ * @details releases line a and b and closes the chip access
+ */
 EncoderDriver::~EncoderDriver()
 {
   running_ = false;
@@ -35,6 +46,10 @@ double EncoderDriver::get_position()
   return tick_count_.load() * 2*M_PI / TICKS_PER_REV;
 }
 
+/**
+ * @brief loops while the driver is running and counts the encoder rythms according to its roatation
+ * 
+ */
 void EncoderDriver::listen_loop()
 {
   while(running_)

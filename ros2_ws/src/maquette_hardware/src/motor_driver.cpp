@@ -1,6 +1,11 @@
 #include "maquette_hardware/motor_driver.hpp"
 #include <rclcpp/rclcpp.hpp>
 
+/**
+ * @brief Construct a new Motor Driver:: Motor Driver object
+ * 
+ * @param i2c 
+ */
 MotorDriver::MotorDriver(std::shared_ptr<I2CHelper> i2c) 
   : i2c_(i2c) 
 {
@@ -9,6 +14,10 @@ MotorDriver::MotorDriver(std::shared_ptr<I2CHelper> i2c)
   stop();
 }
 
+/**
+ * @brief Destroy the Motor Driver:: Motor Driver object
+ * 
+ */
 MotorDriver::~MotorDriver()
 {
   stop();
@@ -16,11 +25,20 @@ MotorDriver::~MotorDriver()
   i2c_->write_bytes(MOTOR_I2C_ADDR, CMD_STANDBY, standby_data, 2);
 }
 
+/**
+ * @brief sets the speed to 0
+ * 
+ */
 void MotorDriver::stop()
 {
   set_speed(0);
 }
 
+/**
+ * @brief set the given speed
+ * 
+ * @param command 
+ */
 void MotorDriver::set_speed(int16_t command) 
 {
   uint8_t direction;

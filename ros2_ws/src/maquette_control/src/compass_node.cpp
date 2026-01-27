@@ -2,6 +2,13 @@
 
 static constexpr std::chrono::milliseconds COMPASS_PERIOD_MS = 10ms;
 
+
+/**
+ * @brief sets up the publisher for the compass node
+ * 
+ * @param state 
+ * @return CompassNode::CallbackReturn 
+ */
 CompassNode::CallbackReturn CompassNode::on_configure(
   const rclcpp_lifecycle::State & state)
 {
@@ -18,6 +25,12 @@ CompassNode::CallbackReturn CompassNode::on_configure(
   return CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief Turns on the the compass, waits for the IMU to send data and then filteres the data to publish it
+ * 
+ * @param state 
+ * @return CompassNode::CallbackReturn 
+ */
 CompassNode::CallbackReturn CompassNode::on_activate(
   const rclcpp_lifecycle::State & state)
 {
@@ -59,6 +72,12 @@ CompassNode::CallbackReturn CompassNode::on_activate(
   return CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief resets both the imu and the timer and deactivates the publisher
+ * 
+ * @param state 
+ * @return CompassNode::CallbackReturn 
+ */
 CompassNode::CallbackReturn CompassNode::on_deactivate(
   const rclcpp_lifecycle::State & state)
 {
@@ -73,6 +92,12 @@ CompassNode::CallbackReturn CompassNode::on_deactivate(
   return CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief clears the compass node and resets the publisher
+ * 
+ * @param state 
+ * @return CompassNode::CallbackReturn 
+ */
 CompassNode::CallbackReturn CompassNode::on_cleanup(
   const rclcpp_lifecycle::State & state)
 {
@@ -82,6 +107,12 @@ CompassNode::CallbackReturn CompassNode::on_cleanup(
   return CallbackReturn::SUCCESS;
 }
 
+/**
+ * @brief fully resets the node's param
+ * 
+ * @param state 
+ * @return CompassNode::CallbackReturn 
+ */
 CompassNode::CallbackReturn CompassNode::on_shutdown(
   const rclcpp_lifecycle::State & state)
 {
