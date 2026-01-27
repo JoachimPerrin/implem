@@ -27,7 +27,7 @@ def generate_launch_description():
     bridge = Node(
         package='ros_gz_bridge', executable='parameter_bridge',
         arguments=[
-            '/imu@sensor_msgs/msg/Imu@gz.msgs.IMU',
+            'imu_broadcaster/imu@sensor_msgs/msg/Imu@gz.msgs.IMU',
             '/world/empty/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock'
         ],
         remappings=[('/world/empty/clock', '/clock')],

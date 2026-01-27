@@ -18,7 +18,8 @@ find_package(controller_manager_msgs REQUIRED)
 set(PKG_EXEC
     orchestrator_node
     ariane_node
-    compass_node)
+    compass_node
+    tuning_node)
 
 foreach(exec_node ${PKG_EXEC})
   add_executable(${exec_node} src/${exec_node}.cpp)
@@ -48,6 +49,11 @@ ament_target_dependencies(compass_node
   "rclcpp_lifecycle" 
   "control_msgs" 
   "sensor_msgs"
+)
+ament_target_dependencies(tuning_node
+  "rclcpp"
+  "rclcpp_lifecycle"
+  "control_msgs"
 )
 
 foreach(exec_node ${PKG_EXEC})

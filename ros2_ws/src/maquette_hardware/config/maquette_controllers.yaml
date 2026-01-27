@@ -33,9 +33,9 @@ vel_ctrl:
 
     gains:
       needle_joint: 
-        p: 3.0
-        i: 0.05
-        d: 0.5
+        p: 1.5
+        i: 0.3
+        d: 0.05
         antiwindup_strategy: "conditional_integration"
 
 effort_ctrl:

@@ -126,14 +126,6 @@ hardware_interface::return_type MaquetteSystem::read(
   double current_pos_cumul = encoder_driver_->get_position();
   double dt = period.seconds();
 
-  // DEBUG
-  // rclcpp::Clock clock(RCL_STEADY_TIME);
-  // double current_config_ticks = 210.0; 
-  // double estimated_raw_ticks = current_pos_cumul * (current_config_ticks / (2.0 * M_PI));
-  // RCLCPP_INFO_THROTTLE(rclcpp::get_logger("Calibration"), clock, 500, 
-  //     "Pos Rad: %.3f | Ticks Estimés: %.1f", 
-  //     current_pos_cumul, estimated_raw_ticks);
-  
   if (first_run_pos_) {
     last_pos_cumul_ = current_pos_cumul;
     first_run_pos_ = false;
@@ -169,6 +161,10 @@ hardware_interface::return_type MaquetteSystem::read(
     hw_imu_linear_acceleration_[i] = 0.0;
   }
 
+  // FIXME: stupide, juste pour visualiser ces données
+  hw_imu_linear_acceleration_[0] = mag_data.x;
+  hw_imu_linear_acceleration_[1] = mag_data.y;
+
   return hardware_interface::return_type::OK;
 }
 
@@ -176,8 +172,11 @@ hardware_interface::return_type MaquetteSystem::write(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
   constexpr double MAX_PWM = 255.0;
+
+  /// @brief documentation mention 6Vcc & 300 tr/min @see https://moodle-sciences-25.sorbonne-universite.fr/pluginfile.php/185805/mod_resource/content/1/Maquette%20pour%20les%20modules%20de%20temps-re%CC%81el%20et%20imple%CC%81mentation%20%28ROB5%29_compressed.pdf
+
   constexpr double MAX_VOLTAGE = 6.0;
-  constexpr double MAX_SPEED_RAD_S = 10.47;
+  constexpr double MAX_SPEED_RAD_S = 31.4159; // 300 tr/min
 
   int16_t pwm_out = 0;
 

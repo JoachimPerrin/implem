@@ -7,7 +7,7 @@ ImuDriver::ImuDriver(std::shared_ptr<I2CHelper> i2c) : i2c_(i2c) {
 
 void ImuDriver::init_lcm20600() {
   i2c_->write_byte(ICM20600_I2C_ADDR, ICM20600_PWR_MGMT_1, 0x00);
-  i2c_->write_byte(ICM20600_I2C_ADDR, 0x37, 0x02); // TODO: might be useless
+  // i2c_->write_byte(ICM20600_I2C_ADDR, 0x37, 0x02); // TODO: might be useless
 }
 
 void ImuDriver::init_ak09918() {

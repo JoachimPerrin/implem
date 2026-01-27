@@ -47,7 +47,7 @@ void EncoderDriver::listen_loop()
       struct gpiod_line_event event;
       gpiod_line_event_read(line_a_, &event); 
 
-      gpiod_line_event_read(line_a_, &event); 
+      // gpiod_line_event_read(line_a_, &event); 
 
       // Lecture de l'état actuel de la ligne B
       int val_b = gpiod_line_get_value(line_b_);

@@ -51,7 +51,7 @@ private:
   std::atomic<bool> running_;
   std::atomic<int> tick_count_;
 
-  static constexpr uint TICKS_PER_REV = 210;
+  static constexpr uint TICKS_PER_REV = 420;
 };
 
 #endif // MAQUETTE_HARDWARE__ENCODER_DRIVER_HPP

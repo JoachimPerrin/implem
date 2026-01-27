@@ -20,14 +20,17 @@ def generate_launch_description():
       output="screen"
       )
 
-    # camera = Node(
-    #   package="maquette_hardware",
-    #   executable="camera_node",
-    # )
+    tuning = Node(
+        package='maquette_control',
+        executable='tuning_node',
+        name='tuning_node',
+        output='screen'
+    )
 
     return LaunchDescription([
         orchestrator,
         compass,
-        ariane
+        ariane,
+        tuning
         # camera
     ])

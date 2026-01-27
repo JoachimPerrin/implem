@@ -1,6 +1,6 @@
 #include "maquette_control/compass_node.hpp"
 
-static constexpr std::chrono::milliseconds COMPASS_PERIOD_MS = 50ms;
+static constexpr std::chrono::milliseconds COMPASS_PERIOD_MS = 10ms;
 
 CompassNode::CallbackReturn CompassNode::on_configure(
   const rclcpp_lifecycle::State & state)
@@ -40,10 +40,7 @@ CompassNode::CallbackReturn CompassNode::on_activate(
     double z = imu_msg_.orientation.z;
     double w = imu_msg_.orientation.w;
     double imu_yaw = 2.0 * std::atan2(z, w);
-
-    static double filtered_yaw = imu_yaw;
-    filtered_yaw = (0.05 * imu_yaw) + (0.95 * filtered_yaw);
-    cmd_msg_.values = {-filtered_yaw};
+    cmd_msg_.values = {-imu_yaw};
     this->cmd_pose_pub_->publish(cmd_msg_);
   };
 

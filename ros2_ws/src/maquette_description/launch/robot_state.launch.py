@@ -13,7 +13,7 @@ def generate_launch_description():
     # Paths
     pkg_description = FindPackageShare('maquette_description')
     xacro_file = PathJoinSubstitution([pkg_description, 'urdf', 'maquette.urdf.xacro'])
-
+    
     # Parsing Xacro
     robot_description_content = Command([
         'xacro ', xacro_file,
@@ -28,6 +28,7 @@ def generate_launch_description():
         output='both',
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
+
 
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='false'),

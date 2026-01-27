@@ -18,22 +18,31 @@ using namespace std::chrono_literals;
 class CompassNode : public rclcpp_lifecycle::LifecycleNode
 {
 public:
+  explicit CompassNode(const std::string & node_name, bool intra_process_comms = false)
+    : rclcpp_lifecycle::LifecycleNode(
+      node_name, rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms))
+  {}
+
+  CallbackReturn on_configure(
+    const rclcpp_lifecycle::State & state) override;
+
+  CallbackReturn on_activate(
+    const rclcpp_lifecycle::State & state) override;
+
+  CallbackReturn on_deactivate(
+    const rclcpp_lifecycle::State & state) override;
+
+  CallbackReturn on_cleanup(
+    const rclcpp_lifecycle::State & state) override;
+
+  CallbackReturn on_shutdown(
+    const rclcpp_lifecycle::State & state) override;
+
+private:
   using Imu = sensor_msgs::msg::Imu;
   using MultiDOFCommand = control_msgs::msg::MultiDOFCommand;
   using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
-  explicit CompassNode(const std::string & node_name, bool intra_process_comms = false)
-  : rclcpp_lifecycle::LifecycleNode(node_name,
-      rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms))
-  {}
-
-  CallbackReturn on_configure(const rclcpp_lifecycle::State & state) override;
-  CallbackReturn on_activate(const rclcpp_lifecycle::State & state) override;
-  CallbackReturn on_deactivate(const rclcpp_lifecycle::State & state) override;
-  CallbackReturn on_cleanup(const rclcpp_lifecycle::State & state) override;
-  CallbackReturn on_shutdown(const rclcpp_lifecycle::State & state) override;
-
-private:
   bool imu_data_received_ = false;
   Imu imu_msg_;
   MultiDOFCommand cmd_msg_;

@@ -49,8 +49,8 @@ private:
   
   /// @brief offsets caused by the motor
 
-  static constexpr double HARD_IRON_X = -37.5;
-  static constexpr double HARD_IRON_Y = -27.5;
+  static constexpr double HARD_IRON_X = -47.5;
+  static constexpr double HARD_IRON_Y = -37.5;
 
 };
 
