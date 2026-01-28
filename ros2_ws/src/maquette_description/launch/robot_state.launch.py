@@ -29,7 +29,6 @@ def generate_launch_description():
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
 
-
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='false'),
         DeclareLaunchArgument('simulated', default_value='false', description='Load Gazebo plugins vs Hardware'),

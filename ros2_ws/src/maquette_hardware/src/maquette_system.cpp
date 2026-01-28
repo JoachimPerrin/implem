@@ -87,7 +87,6 @@ hardware_interface::CallbackReturn MaquetteSystem::on_configure(
     RCLCPP_ERROR(rclcpp::get_logger("MaquetteSystem"), "Failed to configure: %s", e.what());
     return hardware_interface::CallbackReturn::ERROR;
   }
-  
 
   return hardware_interface::CallbackReturn::SUCCESS;
 }

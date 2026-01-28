@@ -7,7 +7,7 @@ def generate_launch_description():
         executable="orchestrator_node",
         output="screen"
     )
-    
+
     compass = Node(
       package="maquette_control",
       executable="compass_node",
@@ -26,11 +26,22 @@ def generate_launch_description():
         name='tuning_node',
         output='screen'
     )
+    camera = Node(
+        package='maquette_control',
+        executable='camera_node',
+        name='usb_cam',
+        output='screen',
+        parameters=[{
+            'device_id': 0,
+            'width': 640,
+            'height': 480
+        }]
+    )
 
     return LaunchDescription([
         orchestrator,
         compass,
         ariane,
-        tuning
-        # camera
+        tuning,
+        camera
     ])

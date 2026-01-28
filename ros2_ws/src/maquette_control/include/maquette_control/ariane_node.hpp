@@ -12,6 +12,11 @@
 #include "control_msgs/msg/multi_dof_command.hpp"
 #include "sensor_msgs/msg/compressed_image.hpp"
 
+#include <cv_bridge/cv_bridge.hpp>
+#include <opencv2/opencv.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/highgui/highgui.hpp>
+
 using namespace std::chrono_literals;
 
 class ArianeNode : public rclcpp_lifecycle::LifecycleNode
@@ -41,14 +46,20 @@ private:
   using CompressedImage = sensor_msgs::msg::CompressedImage;
   using MultiDOFCommand = control_msgs::msg::MultiDOFCommand;  
   using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+  
+  void process_image(const cv::Mat & img);
 
-  CompressedImage compressed_image_msg_;
+  // TODO: if embedded camera, get image through topic
+  // CompressedImage compressed_image_msg_;
   MultiDOFCommand cmd_msg_;
+  rclcpp::Subscription<CompressedImage>::SharedPtr compressed_image_sub_;
+  
+  double current_line_angle_ = 0.0;
 
   rclcpp::TimerBase::SharedPtr cmd_timer_;
-  rclcpp::Subscription<CompressedImage>::SharedPtr compressed_image_sub_;
 
   rclcpp_lifecycle::LifecyclePublisher<MultiDOFCommand>::SharedPtr cmd_pose_pub_;
+  rclcpp_lifecycle::LifecyclePublisher<sensor_msgs::msg::Image>::SharedPtr debug_img_pub_;
 };
 
 #endif  // MAQUETTE_CONTROL__ARIANE_NODE_HPP

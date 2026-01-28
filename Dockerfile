@@ -5,7 +5,7 @@ RUN apt-get update && \
     ros-jazzy-ros2-control \
     ros-jazzy-xacro \
     ros-jazzy-ros2-controllers \
-     ros-jazzy-rmw-cyclonedds-cpp \
+    ros-jazzy-rmw-cyclonedds-cpp \
     i2c-tools libgpiod-dev && \
     apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*

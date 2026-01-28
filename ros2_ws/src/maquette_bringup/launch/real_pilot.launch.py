@@ -18,6 +18,7 @@ def generate_launch_description():
     pkg_bringup = FindPackageShare('maquette_bringup')
     plot_juggler_layout = PathJoinSubstitution([pkg_bringup, 'config', 'plotjuggler_layout.xml'])
     rqt_perspective = PathJoinSubstitution([pkg_bringup, 'config', 'pid_dynamic_tuning.perspective'])
+    rqt_perspective2 = PathJoinSubstitution([pkg_bringup, 'config', 'ariane.perspective'])
 
     logic = IncludeLaunchDescription(
       PythonLaunchDescriptionSource([pkg_control, '/launch/control_logic.launch.py'])
@@ -41,11 +42,16 @@ def generate_launch_description():
       arguments=['--perspective-file', rqt_perspective],
       condition=IfCondition(verbose)
     )
+    rqt_image = Node(
+      package='rqt_gui',
+      executable='rqt_gui',
+      arguments=['--perspective-file', rqt_perspective2],
+    )
 
     return LaunchDescription([
       verbose_arg,
       logic,
       rviz,
       plot_juggler,
-      rqt_tuning
+      rqt_tuning,rqt_image
     ])

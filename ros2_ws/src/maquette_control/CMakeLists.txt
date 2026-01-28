@@ -13,13 +13,17 @@ find_package(sensor_msgs REQUIRED)
 find_package(control_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(controller_manager_msgs REQUIRED)
+find_package(cv_bridge REQUIRED)
+find_package(image_transport REQUIRED)
+find_package(OpenCV REQUIRED)
 
 # Add executables and link include files foreach node below
 set(PKG_EXEC
     orchestrator_node
     ariane_node
     compass_node
-    tuning_node)
+    tuning_node
+    camera_node)
 
 foreach(exec_node ${PKG_EXEC})
   add_executable(${exec_node} src/${exec_node}.cpp)
@@ -43,7 +47,10 @@ ament_target_dependencies(ariane_node
   "rclcpp_lifecycle" 
   "control_msgs" 
   "sensor_msgs"
+  "cv_bridge"
+  "image_transport"
 )
+target_link_libraries(ariane_node ${OpenCV_LIBS})
 ament_target_dependencies(compass_node 
   "rclcpp" 
   "rclcpp_lifecycle" 
@@ -55,6 +62,13 @@ ament_target_dependencies(tuning_node
   "rclcpp_lifecycle"
   "control_msgs"
 )
+ament_target_dependencies(camera_node 
+  "rclcpp" 
+  "sensor_msgs"
+  "cv_bridge"
+  "OpenCV"
+)
+target_link_libraries(camera_node ${OpenCV_LIBS})
 
 foreach(exec_node ${PKG_EXEC})
   install(TARGETS ${exec_node}
