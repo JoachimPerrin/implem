@@ -1,0 +1,32 @@
+@startuml "Switch"
+
+actor User
+participant Orchestrator as Orch
+participant "CompassNode\n(Velocity)" as Compass
+participant "ArianeNode\n(Effort)" as Ariane
+participant "Controller\nManager" as CM
+
+User -> Orch : /switch_state (2: ARIANE)
+activate Orch
+
+note over Orch : Current State: COMPASS
+
+Orch -> Compass : ChangeState(DEACTIVATE)
+activate Compass
+Compass --> Orch : Success
+deactivate Compass
+
+Orch -> CM : SwitchController\n(Stop: vel_ctrl, Start: effort_ctrl)
+activate CM
+CM --> Orch : Success
+deactivate CM
+
+Orch -> Ariane : ChangeState(ACTIVATE)
+activate Ariane
+Ariane --> Orch : Success
+deactivate Ariane
+
+note over Orch : New State: ARIANE
+
+deactivate Orch
+@enduml

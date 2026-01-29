@@ -50,5 +50,5 @@ effort_ctrl:
       needle_joint:
         p: 5.0
         i: 0.0
-        d: 0.5
+        d: 0.0
         antiwindup_strategy: "conditional_integration"

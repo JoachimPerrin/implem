@@ -1,0 +1,62 @@
+@startuml "Architecture"
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Maquette Hardware" {
+    class MaquetteSystem {
+        + read()
+        + write()
+        - i2c_helper_ : I2CHelper
+    }
+    
+    class MotorDriver {
+        + set_speed()
+    }
+    
+    class ImuDriver {
+        + read_magnetometer()
+    }
+    
+    class EncoderDriver {
+        + get_position()
+    }
+    
+    MaquetteSystem *-- MotorDriver
+    MaquetteSystem *-- ImuDriver
+    MaquetteSystem *-- EncoderDriver
+}
+
+package "Maquette Control" {
+    class OrchestratorNode {
+        + req_state_cb()
+        - switch_ros2_controllers()
+    }
+    
+    abstract class LifecycleNode
+    
+    class CompassNode {
+        + on_activate()
+        - imu_sub_
+        - vel_pub_
+    }
+    
+    class ArianeNode {
+        + process_image()
+        - camera_sub_
+        - effort_pub_
+    }
+    
+    class TuningNode {
+        + generate_signal()
+    }
+    
+    LifecycleNode <|-- CompassNode
+    LifecycleNode <|-- ArianeNode
+    LifecycleNode <|-- TuningNode
+    
+    OrchestratorNode .up.> CompassNode : manages
+    OrchestratorNode .up.> ArianeNode : manages
+    OrchestratorNode .up.> TuningNode : manages
+}
+@enduml

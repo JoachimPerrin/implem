@@ -3,7 +3,7 @@
 <package format="3">
   <name>maquette_hardware</name>
   <version>0.0.1</version>
-  <description>Hardware Interface for 1-DoF robotic platform</description>
+  <description>Hardware Interface for 1-DoF robotic platform using I2C/GPIO</description>
   <maintainer email="joachimperrin1@gmail.com">joachimperrin</maintainer>
   <license>Apache-2.0</license>
 
@@ -13,14 +13,14 @@
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_lifecycle</depend>
-  
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
-  
+  <depend>controller_manager</depend>
+  <depend>backward_ros</depend>
   <depend>libgpiod-dev</depend>
 
   <export>
     <build_type>ament_cmake</build_type>
-    <hardware_interface plugin="${prefix}/maquette_hardware_plugins.xml"/>
+    <hardware_interface plugin="${prefix}/maquette_hardware_plugin.xml"/>
   </export>
 </package>

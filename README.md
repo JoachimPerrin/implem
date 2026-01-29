@@ -1,62 +1,149 @@
 # Implementation Project
-![OS](https://img.shields.io/ubuntu/v/ubuntu-wallpapers/noble)
-![Ros_2](https://img.shields.io/ros/v/jazzy/rclcpp)
 
-### Summary
+![OS](https://img.shields.io/badge/Ubuntu-24.04-orange?logo=ubuntu)
+![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy-blue?logo=ros&logoColor=white)
+![Build](https://img.shields.io/badge/build-passing-brightgreen)
 
-- [project overview](#project-overview)
-- [Installation]()
+## Summary
 
-### Project Overview
+- [Project Overview](#project-overview)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Development & Formatting](#development--formatting)
 
-This project is an advanced coursework aiming to control a 1DoF robot with IMU sensor.
-FIXME: further explaination + video
+## Project Overview
 
-In this project, we aim to implement two mutually exclusive modes:
-- Compass mode (imu driven): velocity control to steadily point the north.
-- Ariane mode (camera driven): force control to follow a visible line on the ground
+This project is an advanced coursework aiming to control a 1-DoF robot equipped with an IMU sensor. The goal is to implement two mutually exclusive control modes on embedded hardware:
 
-These should be working both in simulation and on hardware.
+1.  **Compass Mode** (IMU driven): Velocity control to steadily point towards magnetic North.
+2.  **Ariane Mode** (Camera driven): Force control to follow a visible line on the ground.
 
-**HARDWARE**
+These modes are designed to work both in simulation (Gazebo) and on the physical hardware.
 
-The platform, we are working on is a simple 1Dof robotic system, relying on a [raspberry pi 3b+][1] microcontroller, [Grove base][2], [I2C motor driver][3],  [IMU][4] and our laptops' cameras.
+This project relies mainly on two packages: `maquette_hardware` targetting the embedded micro-controller, and `maquette_control` setting the upper logic on the remote machine.
+![architecture_class](doc/uml/out/architecture_classes/Architecture.png)
 
-**SOFTWARE**
+Once launched, this architecture provides a solid FSM style to switch between modes.
+![sequence_switch](doc/uml/out/sequence_switch/Switch.png)
 
-This project relies on:
-- Linux Noble
-- ROS2 Jazzy
-- ros2-control
-- ...
+_Another mode was implemented for PID tuning_
+![](doc/vid/pid_dyn_tuning.gif)
 
-### Installation
+_And we made sure to allow quick imu calibration_
+![](doc/vid/imu_calibration.gif)
 
-```shell
-git clone git@gitlabsu.sorbonne-universite.fr:Joachim.Perrin/implem.git
+### Hardware
+The platform is a custom 1-DoF robotic system relying on:
+- [Raspberry Pi 3B+][1]
+- [Grove Base Hat][2]
+- [TB6612FNG I2C Motor Driver][3]
+- [ICM20600 + AK09918 IMU (9-DoF)][4]
+- Standard USB Webcam
+
+### Software Stack
+- **OS:** Ubuntu 24.04 (Noble Numbat)
+- **Middleware:** ROS 2 Jazzy Jalisco
+- **Control:** `ros2_control` framework
+- **Languages:** C++17, Python 3.12
+
+---
+
+## Prerequisites
+
+Before installing the project, ensure you have the necessary tools.
+
+### System Dependencies
+- **ROS 2 Jazzy**: Follow the [official installation guide](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debians.html).
+- **Docker Engine**: Required for cross-compilation for the Raspberry Pi. See [Docker documentation](https://docs.docker.com/engine/install/ubuntu/).
+
+### Optional Development Tools
+To maintain code quality (formatting), we use `clang-format` and `black`. You can install them via apt:
+
+```bash
+sudo apt install clang-format python3-black
 ```
 
-### Compilation
+*Note: These are optional but recommended if you plan to modify the code.*
 
-A docker image is provided. It is either usefull to run the app on any machine or to cross-compile.
+---
 
-```shell
-docker build -t rpi-builder .
+## Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone git@gitlabsu.sorbonne-universite.fr:Joachim.Perrin/implem.git
+   cd implem
+   ```
+
+2. **Install ROS dependencies:**
+   ```bash
+   cd ros2_ws
+   rosdep update
+   rosdep install --from-path src --ignore-src -r -y
+   ```
+
+---
+
+## Usage
+
+This project uses a `Makefile` to simplify common tasks.
+
+### 1. Build Locally (Simulation/Dev)
+To build the project for your current machine (x86/64):
+
+```bash
+make build-local
 ```
-*On amd64, the flag --platform=arm64/v8 should be needed (?) + change the sha*
 
-#### Natively
+### 2. Build for Raspberry Pi (Cross-compilation)
+To cross-compile the project inside Docker and deploy it to the Raspberry Pi:
 
-Make sure you have ROS2 jazzy installed, and rosdep initialized
+1.  **Build the builder image** (only needed once):
+    ```bash
+    docker build -t rpi-builder docker
+    ```
+    <details>
+    <summary>Advanced: Fix permission issues</summary>
+    
+    If you encounter permission issues with the generated artifacts, build the image with your user ID:
+    ```bash
+    docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) -t rpi-builder docker
+    ```
+    </details>
 
-```shell
-cd ros2_ws
-rosdep update
-rosdep install --from-path src --ignore-src -r -y
+2.  **Compile and Deploy:**
+    Replace `<RASPBERRY_IP>` with the actual IP of your robot.
+    ```bash
+    make build-rpi IP=<RASPBERRY_IP>
+    ```
+
+---
+
+## Development & Formatting
+
+To ensure code consistency, please format the code before pushing changes.
+This will apply **Google Style** to C++ files and **Black** formatting to Python files.
+
+```bash
+make format
 ```
 
-## Technical details can be found under ros2_ws/README.md
+To clean all build artifacts (local and cross-compiled):
 
+```bash
+make clean
+```
+
+---
+
+## Package Documentation
+
+Each package contains its own detailed documentation:
+* `maquette_bringup`: Launch files and configurations.
+* `maquette_control`: Control logic nodes.
+* `maquette_description`: URDF and simulation descriptions.
+* `maquette_hardware`: Hardware interface plugins.
 
 [1]: https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf
 [2]: https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/

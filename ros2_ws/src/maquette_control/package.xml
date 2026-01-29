@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>maquette_control</name>
-  <version>0.0.0</version>
-  <description>Control logic and Lifecycle nodes (Orchestrator, Compass, Ariane)</description>
+  <version>0.0.1</version>
+  <description>Control logic (Orchestrator, Compass, Ariane, Tuning)</description>
   <maintainer email="joachimperrin1@gmail.com">joachimperrin</maintainer>
   <license>Apache-2.0</license>
 
@@ -11,15 +11,14 @@
 
   <depend>rclcpp</depend>
   <depend>rclcpp_lifecycle</depend>
-
+  <depend>lifecycle_msgs</depend>
   <depend>std_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>control_msgs</depend>
-  <depend>lifecycle_msgs</depend>
   <depend>controller_manager_msgs</depend>
   <depend>cv_bridge</depend>
   <depend>image_transport</depend>
-  <depend>opencv2</depend>
+  <depend>backward_ros</depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

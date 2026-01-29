@@ -19,7 +19,7 @@ if(NOT controller_manager_FOUND)
   "Are you using the correct branch of the ros2_control_demos repository?")
 endif()
 
-find_package(backward_ros REQUIRED)
+find_package(backward_ros)
 find_package(ament_cmake REQUIRED)
 foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${Dependency} REQUIRED)

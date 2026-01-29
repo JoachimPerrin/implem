@@ -1,4 +1,9 @@
 *build/
 *log/
 *install/
+*build_rpi/
+*log_rpi/
+*install_rpi/
 *.vscode/
+doc/html
+doc/latex

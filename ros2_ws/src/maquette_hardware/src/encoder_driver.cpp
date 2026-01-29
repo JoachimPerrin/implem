@@ -1,17 +1,21 @@
 #include "maquette_hardware/encoder_driver.hpp"
-#include <stdexcept>
+
 #include <math.h>
+
+#include <stdexcept>
 
 /**
  * @brief Construct a new Encoder Driver:: Encoder Driver object
- * @details using the gpiod and open the chip by it's name, then get line a and b (using an offset) and  use line a to resquest all event type followed by lineb in input of events
- * @param chip_name 
- * @param line_offset_a 
- * @param line_offset_b 
+ * @details Relying on libgpiod, open the chip by its name, and get a and b
+ * lines. A to monitor its interruptions as events, and B as an input. Assume
+ * position and velocity are zero at instanciation.
+ * @param chip_name
+ * @param line_offset_a
+ * @param line_offset_b
  */
-EncoderDriver::EncoderDriver(const std::string &chip_name, int line_offset_a, int line_offset_b)
-  : running_(true), tick_count_(0)
-{
+EncoderDriver::EncoderDriver(const std::string &chip_name, int line_offset_a,
+                             int line_offset_b)
+    : running_(true), tick_count_(0) {
   chip_ = gpiod_chip_open_by_name(chip_name.c_str());
   if (!chip_) throw std::runtime_error("Unable to open GPIO chip");
 
@@ -31,59 +35,50 @@ EncoderDriver::EncoderDriver(const std::string &chip_name, int line_offset_a, in
  * @brief Destroy the Encoder Driver:: Encoder Driver object
  * @details releases line a and b and closes the chip access
  */
-EncoderDriver::~EncoderDriver()
-{
+EncoderDriver::~EncoderDriver() {
   running_ = false;
-  if (listener_thread_.joinable())
-    listener_thread_.join();
+  if (listener_thread_.joinable()) listener_thread_.join();
   gpiod_line_release(line_a_);
   gpiod_line_release(line_b_);
   gpiod_chip_close(chip_);
 }
 
-double EncoderDriver::get_position()
-{
-  return tick_count_.load() * 2*M_PI / TICKS_PER_REV;
+/**
+ * @brief Position getter
+ * @return double [rad]
+ */
+double EncoderDriver::get_position() {
+  return tick_count_.load() * 2 * M_PI / TICKS_PER_REV;
 }
 
 /**
- * @brief loops while the driver is running and counts the encoder rythms according to its roatation
- * 
+ * @brief loops while the driver is running. Monitor A for both rise or fall
+ * event and counts the encoder rythms according to its rotatation
  */
-void EncoderDriver::listen_loop()
-{
-  while(running_)
-  {
-    struct timespec ts = { 0, 100000000 };
+void EncoderDriver::listen_loop() {
+  while (running_) {
+    struct timespec ts = {0, 100000000};
     int ret = gpiod_line_event_wait(line_a_, &ts);
-    
+
     if (ret > 0) {
       // Flush event
       struct gpiod_line_event event;
-      gpiod_line_event_read(line_a_, &event); 
+      gpiod_line_event_read(line_a_, &event);
 
-      // gpiod_line_event_read(line_a_, &event); 
-
-      // Lecture de l'état actuel de la ligne B
+      // Read current state on line B
       int val_b = gpiod_line_get_value(line_b_);
 
-      // Logique Quadrature (X2 encoding) sur le signal A
-      // Si on reçoit un événement, c'est que A a changé.
-      
       if (event.event_type == GPIOD_LINE_EVENT_RISING_EDGE) {
-        // Front Montant de A (0 -> 1)
         if (val_b == 0) {
-          tick_count_++; // Sens Horaire (ex: A monte avant B)
+          tick_count_++;  // Clockwise
         } else {
-          tick_count_--; // Sens Anti-Horaire
+          tick_count_--;  // Counter Clockwise
         }
-      } 
-      else if (event.event_type == GPIOD_LINE_EVENT_FALLING_EDGE) {
-        // Front Descendant de A (1 -> 0)
+      } else if (event.event_type == GPIOD_LINE_EVENT_FALLING_EDGE) {
         if (val_b == 0) {
-          tick_count_--; // Sens Anti-Horaire (logique inverse du montant)
+          tick_count_--;  // Counter Clockwise
         } else {
-          tick_count_++; // Sens Horaire
+          tick_count_++;  // Clockwise
         }
       }
     }
